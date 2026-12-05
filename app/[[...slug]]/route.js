@@ -2,10 +2,27 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 // Every page of the site: site/<path>.html is served at /<path>, site/index.html at /.
-// The HTML is the original markup, byte for byte (only the asset folder moved from
-// /_next/static/immutable to /_site/static/immutable), so the page looks and behaves
-// exactly like the original and its own JS bundle hydrates it.
+// The HTML is the original markup (the asset folder moved from /_next/static/immutable
+// to /_site/static/immutable, and the theme tags below are added to <head>), so the
+// page keeps working and its own JS bundle hydrates it.
 const SITE_DIR = path.join(process.cwd(), "site");
+
+// Divy Darshan theme: fonts, public/assets/theme/divydarshan.css and divydarshan.js, added at the end of
+// every page's <head> so they load after (and override) the site's own stylesheets.
+// Bump THEME_VERSION after editing either file so browsers fetch the new one.
+const THEME_VERSION = "8";
+const THEME_TAGS = [
+  '<link rel="preconnect" href="https://fonts.googleapis.com"/>',
+  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>',
+  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Laila:wght@500;600;700&amp;family=Mukta:wght@400;500;600;700&amp;display=swap"/>',
+  `<link rel="stylesheet" href="/assets/theme/divydarshan.css?v=${THEME_VERSION}"/>`,
+  `<script src="/assets/theme/divydarshan.js?v=${THEME_VERSION}" defer=""></script>`,
+].join("");
+
+function withTheme(html) {
+  const end = html.indexOf("</head>");
+  return end === -1 ? html : html.slice(0, end) + THEME_TAGS + html.slice(end);
+}
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -47,7 +64,7 @@ export async function GET(_request, { params }) {
     return new Response("Not Found", { status: 404 });
   }
   try {
-    const html = await readFile(full);
+    const html = withTheme(await readFile(full, "utf8"));
     return new Response(html, {
       headers: { "Content-Type": "text/html; charset=utf-8" },
     });

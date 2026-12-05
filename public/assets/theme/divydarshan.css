@@ -1,0 +1,340 @@
+/*
+ * Divy Darshan theme.
+ * Loaded after the site's own stylesheets on every page (see app/[[...slug]]/route.js).
+ * The site is built on Tailwind v4, so every colour and font comes from a CSS variable:
+ * overriding the variables here re-themes every page and section at once. The rules
+ * further down add the section-level touches that make the layout look like our own.
+ */
+
+/* ---------- 1. Design tokens ---------- */
+html:root {
+  /* Brand */
+  --dd-sindoor: #e0552b;      /* primary, from the logo */
+  --dd-sindoor-deep: #b8361a;
+  --dd-gold: #c9962b;
+  --dd-gold-light: #ecc56a;
+  --dd-indigo: #1b1f4b;       /* dark sections */
+  --dd-indigo-mid: #2c2f7a;
+  --dd-ivory: #fffaf3;
+  --dd-ink: #2b1d14;
+
+  /* Fonts: Laila for headings, Mukta for everything else (both cover Devanagari). */
+  --font-poppins: "Mukta", "Poppins Fallback", system-ui, sans-serif !important;
+  --font-quicksand: "Mukta", "Quicksand Fallback", system-ui, sans-serif !important;
+  --dd-font-heading: "Laila", "Mukta", Georgia, serif;
+
+  /* Primary accent: Utsav orange -> sindoor */
+  --color-orange_100: #fce3d6;
+  --color-orange_300: #f3b08f;
+  --color-orange_400: #e2b25a;
+  --color-orange_500: var(--dd-sindoor);
+  --color-orange_550: #d9a441;
+  --color-orange_600: #c2431e;
+  --color-orange_650: #a8391a;
+  --color-orange_700: #8f3016;
+  --color-vermilion_450: #ea6a3d;
+  --color-vermilion_500: var(--dd-sindoor-deep);
+  --color-vermilion_600: #a83218;
+  --color-red_500: #e2683c;
+
+  /* Pink / magenta -> indigo (gradients such as "How to Book" and card titles) */
+  --color-pink_50: #fff3e8;
+  --color-pink_100: #fbe9d7;
+  --color-pink_600: var(--dd-indigo-mid);
+
+  /* Maroon -> indigo night (footer and dark panels) */
+  --color-maroon_600: #4a4fa8;
+  --color-maroon_650: #3d428f;
+  --color-maroon_700: #2e3380;
+  --color-maroon_900: #22265c;
+  --color-maroon_925: var(--dd-indigo);
+  --color-maroon_950: #0f1130;
+
+  /* Backgrounds */
+  --color-cream_50: var(--dd-ivory);
+  --color-cream_100: #fff1de;
+  --color-cream_150: #f8efdf;
+
+  /* Text: cool slate -> warm ink */
+  --color-slate_900: var(--dd-ink);
+  --color-slate_850: #3d2c22;
+  --color-slate_700: #5a4a3f;
+  --color-slate_500: #85766a;
+
+  /* Shape */
+  --radius-card: 20px;
+}
+
+::selection {
+  background: rgba(236, 197, 106, 0.45);
+  color: var(--dd-ink);
+}
+
+/* ---------- 2. Typography ---------- */
+html body :is(
+  .type-hero-display,
+  .type-display-large,
+  .type-display-title,
+  .type-home-section-title,
+  .type-landing-title,
+  .type-gyan-section-title,
+  .type-card-title,
+  .type-checkout-title,
+  .type-page-title,
+  h1, h2
+) {
+  font-family: var(--dd-font-heading);
+  letter-spacing: -0.005em;
+}
+
+html body .type-hero-display {
+  font-weight: 700;
+}
+
+/* Gold ornament under every home-section heading: line, diamond, line. */
+html body h2.type-home-section-title::after {
+  content: "";
+  display: block;
+  width: 96px;
+  height: 12px;
+  margin-top: 10px;
+  background: center / contain no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 12'%3E%3Cpath d='M0 6h38M58 6h38' stroke='%23c9962b' stroke-width='1.5'/%3E%3Cpath d='M48 0l6 6-6 6-6-6z' fill='%23e0552b'/%3E%3Ccircle cx='38' cy='6' r='1.8' fill='%23c9962b'/%3E%3Ccircle cx='58' cy='6' r='1.8' fill='%23c9962b'/%3E%3C/svg%3E");
+}
+html body h2.type-home-section-title.text-center::after {
+  margin-inline: auto;
+}
+@media (min-width: 768px) {
+  html body h2.type-home-section-title.md\:text-center::after {
+    margin-inline: auto;
+  }
+}
+
+/* ---------- 3. Page background ---------- */
+html body main.bg-cream_50 {
+  background-color: var(--dd-ivory);
+  background-image: radial-gradient(circle at 1px 1px, rgba(201, 150, 43, 0.16) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* ---------- 4. Header ---------- */
+html body header.sticky.top-0 {
+  background-color: rgba(255, 250, 243, 0.86);
+  border-bottom: 1px solid rgba(201, 150, 43, 0.35);
+  box-shadow: 0 6px 24px -18px rgba(43, 29, 20, 0.45);
+}
+
+/* ---------- 5. Buttons ---------- */
+/* Primary gradient buttons ("Participate in Puja", "Book Puja", ...): pill shape. */
+html body :is(a, button).bg-linear-to-r.from-orange_500 {
+  border-radius: 9999px;
+  box-shadow: 0 10px 22px -12px rgba(184, 54, 26, 0.7);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+html body :is(a, button).bg-linear-to-r.from-orange_500:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px -12px rgba(184, 54, 26, 0.8);
+}
+/* Secondary outlined buttons next to them. */
+html body a.rounded-2xl.border.border-slate_900 {
+  border-radius: 9999px;
+  border-color: rgba(201, 150, 43, 0.7);
+}
+/* "Get Panchang"-style outline links: gold outline, sindoor on hover. */
+html body .rounded-3xl.border-slate_900 {
+  border-color: var(--dd-gold);
+}
+html body .rounded-3xl.border-slate_900:hover {
+  background-color: var(--dd-sindoor);
+  border-color: var(--dd-sindoor);
+}
+
+/* ---------- 6. Hero ---------- */
+html body .bg-linear-to-b.from-pink_100 {
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, rgba(236, 197, 106, 0.28), transparent 60%),
+    linear-gradient(to bottom, #fbe9d7, #fff1de 55%, var(--dd-ivory));
+}
+html body .bg-linear-to-b.from-pink_100 .bg-orange_500\/10 {
+  background-color: rgba(201, 150, 43, 0.16);
+}
+html body h1.type-hero-display {
+  color: var(--dd-indigo);
+}
+/* Stat chips and hero badge */
+html body .bg-linear-to-b.from-pink_100 .rounded-full.border {
+  border-color: rgba(201, 150, 43, 0.45);
+}
+
+/* ---------- 7. "Featured on" strip ---------- */
+html body .from-\[\#AF52DE\].to-\[\#007AFF\] {
+  background-image:
+    radial-gradient(40rem 12rem at 50% 0%, rgba(236, 197, 106, 0.22), transparent 70%),
+    linear-gradient(90deg, var(--dd-indigo), var(--dd-indigo-mid) 50%, var(--dd-indigo));
+  border-block: 2px solid var(--dd-gold);
+}
+html body .from-\[\#AF52DE\].to-\[\#007AFF\] .rounded-card {
+  background-color: var(--dd-ivory);
+  filter: none;
+  border: 1px solid rgba(236, 197, 106, 0.6);
+}
+
+/* ---------- 8. Cards ---------- */
+html body a[data-card="true"] {
+  border: 1px solid rgba(201, 150, 43, 0.35);
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+html body a[data-card="true"]:hover {
+  transform: translateY(-4px);
+}
+/* Testimonial cards */
+html body .shadow-review-card {
+  border-color: rgba(201, 150, 43, 0.3);
+  border-top: 3px solid var(--dd-gold);
+}
+/* Rating stars in gold */
+html body span[class*="star-fill"] {
+  background-color: var(--dd-gold);
+}
+
+/* ---------- 9. "Dharmik Yatra" guide: temple-arch images ---------- */
+html body .md\:w-md.rounded-2xl.overflow-clip {
+  border-radius: 160px 160px 20px 20px;
+  border: 3px solid rgba(201, 150, 43, 0.55);
+  box-shadow: 0 18px 40px -24px rgba(27, 31, 75, 0.55);
+}
+
+/* ---------- 10. "How to Book" band ---------- */
+html body section.bg-linear-to-r.from-pink_600.to-orange_600 {
+  background-image:
+    radial-gradient(30rem 20rem at 0% 100%, rgba(236, 197, 106, 0.25), transparent 70%),
+    linear-gradient(110deg, var(--dd-indigo) 0%, var(--dd-indigo-mid) 45%, var(--dd-sindoor-deep) 100%);
+}
+
+/* ---------- 11. Footer ---------- */
+html body footer[data-site-footer] {
+  border-top: 3px solid var(--dd-gold);
+}
+html body footer[data-site-footer] .bg-orange_500\/30 {
+  background-color: rgba(201, 150, 43, 0.22);
+}
+html body footer[data-site-footer] .bg-red_500\/30 {
+  background-color: rgba(224, 85, 43, 0.22);
+}
+/* Bigger footer logo so the tagline is readable. */
+html body footer[data-site-footer] a.w-\[110px\],
+html body footer[data-site-footer] a.w-\[110px\] img {
+  width: 180px !important;
+}
+/* Remove the large Utsav ghat artwork at the bottom; end with a gold band instead. */
+html body footer[data-site-footer] div:has(> div > img[srcset*="footer-logo-ghat"]) {
+  display: none;
+}
+html body footer[data-site-footer]::after {
+  content: "";
+  display: block;
+  height: 6px;
+  margin-top: 2rem;
+  background: linear-gradient(90deg, var(--dd-gold), var(--dd-sindoor) 50%, var(--dd-gold));
+}
+
+/* ---------- 12. Hero showcase: "tilted moving wall" (desktop, lg+) ----------
+ * The hero's right side was two columns of images scrolling up and down.
+ * Here the columns become a wall of 16:9 photo frames, tilted and fading out at
+ * the edges, still scrolling (columns alternate direction). divydarshan.js adds a
+ * third column (a re-ordered copy of the first) once the photos have rendered;
+ * without it the wall simply has two columns.
+ */
+html body .hidden.h-\[560px\].lg\:block {
+  position: relative;
+  overflow: hidden;
+  border-radius: 32px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(236, 197, 106, 0.30), transparent 65%);
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent),
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent),
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
+}
+
+/* The wall: wider and taller than the box, so the tilt never shows a corner. */
+html body .h-\[560px\].lg\:block > .grid.grid-cols-2 {
+  position: absolute;
+  left: -22%;
+  top: -22%;
+  width: 144%;
+  height: 144%;
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 18px;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+  transform: rotate(-12deg);
+}
+html body .h-\[560px\].lg\:block > .grid > div {
+  height: 100%;
+  overflow: visible;
+}
+
+/* Scrolling: the site's own marquee animation, a little faster; pause on hover. */
+html body .h-\[560px\].lg\:block .animate-vertical-marquee {
+  animation-duration: 48s !important;
+}
+html body .h-\[560px\].lg\:block > .grid > .dd-wall-col3 .animate-vertical-marquee {
+  animation-duration: 56s !important;
+  animation-delay: -20s;
+}
+html body .h-\[560px\].lg\:block:hover .animate-vertical-marquee {
+  animation-play-state: paused;
+}
+html body .h-\[560px\].lg\:block .animate-vertical-marquee > div {
+  gap: 18px;
+  padding-bottom: 18px;
+}
+
+/* Photo frames: full 16:9, ivory mount with a thin gold edge. */
+html body .h-\[560px\].lg\:block .animate-vertical-marquee > div > div {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  padding: 5px;
+  background: var(--dd-ivory);
+  border: 1.5px solid rgba(201, 150, 43, 0.8);
+  box-shadow: 0 18px 34px -20px rgba(27, 31, 75, 0.65);
+  overflow: hidden;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+html body .h-\[560px\].lg\:block .animate-vertical-marquee > div > div:hover {
+  transform: scale(1.05);
+  box-shadow: 0 24px 40px -20px rgba(184, 54, 26, 0.6);
+}
+html body .h-\[560px\].lg\:block .w-fit.h-fit {
+  width: 100%;
+  height: 100%;
+}
+html body .h-\[560px\].lg\:block img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .h-\[560px\].lg\:block .animate-vertical-marquee {
+    animation: none !important;
+  }
+}
+
+/* ---------- 13. Hero: remove the "Recognised by" row (Startup India / Digital India) ---------- */
+html body .hidden.items-center.gap-4.md\:flex:has(> img[alt="Startup India"]) {
+  display: none;
+}
