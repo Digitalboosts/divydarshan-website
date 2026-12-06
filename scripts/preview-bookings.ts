@@ -9,20 +9,33 @@
 // Usage (the site must be running; ADMIN_TOKEN is the token from POST /api/v1/auth/otp/verify
 // for a number listed in ADMIN_PHONES):
 //   ADMIN_TOKEN=... npx tsx scripts/preview-bookings.ts on|off
-// Only for http://localhost (the dates are made up); --allow-remote to override.
+// With a remote database (e.g. Neon) the undo list is .data/preview-bookings-remote.json:
+// run "off" before going live so customers never see the made-up dates.
+// Only for http://localhost with the local pglite database (the dates are made up);
+// --allow-remote to override.
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { loadEnvConfig } from "@next/env";
+
+// The local site uses .env.local; refuse when that points at a real database (e.g. Neon).
+loadEnvConfig(process.cwd(), true);
 
 const BASE_URL = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 const BASE = `${BASE_URL}/api/v1/admin`;
 const TOKEN = process.env.ADMIN_TOKEN;
 const mode = process.argv[2];
-const STATE = path.join(process.cwd(), ".data", "preview-bookings.json");
+const LOCAL_DB = (process.env.DATABASE_URL ?? "").startsWith("pglite:");
+// One undo list per database, so "off" on one never touches ids from the other.
+const STATE = path.join(process.cwd(), ".data", LOCAL_DB ? "preview-bookings.json" : "preview-bookings-remote.json");
 const OCCASION = "Preview date";
 
 if (!TOKEN || (mode !== "on" && mode !== "off")) {
   console.error("Usage: ADMIN_TOKEN=... npx tsx scripts/preview-bookings.ts on|off");
+  process.exit(1);
+}
+if (!LOCAL_DB && !process.argv.includes("--allow-remote")) {
+  console.error("Refusing: DATABASE_URL in .env.local is not the local pglite database. Use --allow-remote to override.");
   process.exit(1);
 }
 if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE_URL) && !process.argv.includes("--allow-remote")) {
