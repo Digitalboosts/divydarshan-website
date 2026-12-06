@@ -534,3 +534,477 @@ html.ddm-lock, html.ddm-lock body { overflow: hidden; }
   .ddm-side p, .ddm-side ul { display: none; }
   .ddm-main { padding: 22px 20px 18px; }
 }
+
+/* 16. Mobile bottom bar: Home · Puja · Darshan · Bhet · Bookings, all from CSS so they are right
+   as soon as the bar appears (no swap after the page has loaded). The bar's switched-off
+   Siddha Store and Gyan tabs are shown as Daily Darshan (raised, in the middle) and Bookings;
+   their links are redirected there (next.config.mjs). Home gets the outline house icon. */
+html body nav.fixed.bottom-0 > ul.grid {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+html body nav.fixed.bottom-0 > ul > li:has(> a[href="/"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/hi"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/bn"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/gu"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/kn"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ml"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/mr"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ta"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/te"]) {
+  order: 1;
+}
+html body nav.fixed.bottom-0 > ul > li:has(> a[href="/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/hi/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/bn/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/gu/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/kn/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ml/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/mr/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ta/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/te/puja"]) {
+  order: 2;
+}
+html body nav.fixed.bottom-0 > ul > li:has(> a[href="/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/hi/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/bn/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/gu/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/kn/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ml/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/mr/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ta/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/te/siddha-store"]) {
+  order: 3;
+}
+html body nav.fixed.bottom-0 > ul > li:has(> a[href="/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/hi/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/bn/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/gu/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/kn/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ml/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/mr/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ta/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/te/bhet"]) {
+  order: 4;
+}
+html body nav.fixed.bottom-0 > ul > li:has(> a[href="/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/hi/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/bn/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/gu/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/kn/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ml/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/mr/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ta/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/te/gyan"]) {
+  order: 5;
+}
+html body nav.fixed.bottom-0 > ul > li:has(> a[href*="/panchang"]) {
+  display: none;
+}
+html body nav.fixed.bottom-0 > ul > li > a:is([href$="/siddha-store"], [href$="/gyan"]) {
+  display: flex !important;
+}
+html body nav.fixed.bottom-0 .tab-glyph[class*="/utsav.svg"] {
+  --tab-glyph: url(/assets/tabs/home.svg?v=2);
+}
+html body nav.fixed.bottom-0 .tab-glyph[class*="/utsav-active.svg"] {
+  --tab-glyph: url(/assets/tabs/home-active.svg?v=2);
+}
+html body nav.fixed.bottom-0 .tab-glyph[class*="/utsav-active-accent.svg"] {
+  --tab-glyph: url(/assets/tabs/home-active-accent.svg?v=2);
+}
+html body nav.fixed.bottom-0 .tab-glyph:is([class*="/store.svg"], [class*="/store-active.svg"]) {
+  --tab-glyph: url(/assets/tabs/darshan.svg?v=2);
+}
+html body nav.fixed.bottom-0 .tab-glyph:is([class*="/book.svg"], [class*="/book-active.svg"]) {
+  --tab-glyph: url(/assets/tabs/bookings.svg?v=2);
+}
+html body nav.fixed.bottom-0 .tab-glyph:is([class*="/store-active-accent.svg"], [class*="/book-active-accent.svg"]) {
+  display: none;
+}
+/* Darshan: a raised round button in the middle. */
+html body nav.fixed.bottom-0 a[href$="/siddha-store"] {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  padding-top: 37px; /* where the other tabs' labels start */
+}
+html body nav.fixed.bottom-0 a[href$="/siddha-store"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -16px;
+  width: 50px;
+  height: 50px;
+  margin-left: -25px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--dd-sindoor), var(--dd-sindoor-deep));
+  box-shadow: 0 0 0 4px #fff, 0 6px 16px rgb(184 54 26 / 0.35);
+}
+/* The icon: solid, white, in the middle of the circle (-16px + (50px - 26px) / 2 = -4px). */
+html body nav.fixed.bottom-0 a[href$="/siddha-store"] .tab-glyph {
+  --tab-glyph: url(/assets/tabs/darshan-fill.svg?v=2);
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  color: #fff;
+  transform: none;
+}
+html body nav.fixed.bottom-0 a[href$="/siddha-store"] .type-tab-label {
+  color: var(--dd-sindoor-deep);
+  font-weight: 600;
+}
+/* Labels in every language (the bar's own say "Utsav", "Siddha Store" and "Gyan"). */
+html body nav.fixed.bottom-0 a:is(a[href="/"], a[href="/hi"], a[href="/bn"], a[href="/gu"], a[href="/kn"], a[href="/ml"], a[href="/mr"], a[href="/ta"], a[href="/te"], [href$="/siddha-store"], [href$="/gyan"]) .type-tab-label {
+  font-size: 0 !important;
+}
+html body nav.fixed.bottom-0 a:is(a[href="/"], a[href="/hi"], a[href="/bn"], a[href="/gu"], a[href="/kn"], a[href="/ml"], a[href="/mr"], a[href="/ta"], a[href="/te"], [href$="/siddha-store"], [href$="/gyan"]) .type-tab-label::after {
+  font-size: 11px;
+  line-height: 14px;
+}
+html body nav.fixed.bottom-0 a[href="/"] .type-tab-label::after {
+  content: "Home";
+}
+html body nav.fixed.bottom-0 a[href="/siddha-store"] .type-tab-label::after {
+  content: "Darshan";
+}
+html body nav.fixed.bottom-0 a[href="/gyan"] .type-tab-label::after {
+  content: "Bookings";
+}
+html body nav.fixed.bottom-0 a[href="/hi"] .type-tab-label::after {
+  content: "होम";
+}
+html body nav.fixed.bottom-0 a[href="/hi/siddha-store"] .type-tab-label::after {
+  content: "दर्शन";
+}
+html body nav.fixed.bottom-0 a[href="/hi/gyan"] .type-tab-label::after {
+  content: "बुकिंग";
+}
+html body nav.fixed.bottom-0 a[href="/bn"] .type-tab-label::after {
+  content: "হোম";
+}
+html body nav.fixed.bottom-0 a[href="/bn/siddha-store"] .type-tab-label::after {
+  content: "দর্শন";
+}
+html body nav.fixed.bottom-0 a[href="/bn/gyan"] .type-tab-label::after {
+  content: "বুকিং";
+}
+html body nav.fixed.bottom-0 a[href="/gu"] .type-tab-label::after {
+  content: "હોમ";
+}
+html body nav.fixed.bottom-0 a[href="/gu/siddha-store"] .type-tab-label::after {
+  content: "દર્શન";
+}
+html body nav.fixed.bottom-0 a[href="/gu/gyan"] .type-tab-label::after {
+  content: "બુકિંગ";
+}
+html body nav.fixed.bottom-0 a[href="/kn"] .type-tab-label::after {
+  content: "ಮುಖಪುಟ";
+}
+html body nav.fixed.bottom-0 a[href="/kn/siddha-store"] .type-tab-label::after {
+  content: "ದರ್ಶನ";
+}
+html body nav.fixed.bottom-0 a[href="/kn/gyan"] .type-tab-label::after {
+  content: "ಬುಕಿಂಗ್";
+}
+html body nav.fixed.bottom-0 a[href="/ml"] .type-tab-label::after {
+  content: "ഹോം";
+}
+html body nav.fixed.bottom-0 a[href="/ml/siddha-store"] .type-tab-label::after {
+  content: "ദർശനം";
+}
+html body nav.fixed.bottom-0 a[href="/ml/gyan"] .type-tab-label::after {
+  content: "ബുക്കിംഗ്";
+}
+html body nav.fixed.bottom-0 a[href="/mr"] .type-tab-label::after {
+  content: "होम";
+}
+html body nav.fixed.bottom-0 a[href="/mr/siddha-store"] .type-tab-label::after {
+  content: "दर्शन";
+}
+html body nav.fixed.bottom-0 a[href="/mr/gyan"] .type-tab-label::after {
+  content: "बुकिंग";
+}
+html body nav.fixed.bottom-0 a[href="/ta"] .type-tab-label::after {
+  content: "முகப்பு";
+}
+html body nav.fixed.bottom-0 a[href="/ta/siddha-store"] .type-tab-label::after {
+  content: "தரிசனம்";
+}
+html body nav.fixed.bottom-0 a[href="/ta/gyan"] .type-tab-label::after {
+  content: "முன்பதிவு";
+}
+html body nav.fixed.bottom-0 a[href="/te"] .type-tab-label::after {
+  content: "హోమ్";
+}
+html body nav.fixed.bottom-0 a[href="/te/siddha-store"] .type-tab-label::after {
+  content: "దర్శనం";
+}
+html body nav.fixed.bottom-0 a[href="/te/gyan"] .type-tab-label::after {
+  content: "బుకింగ్";
+}
+
+/* 17. Home page: "Daily Darshan on WhatsApp" section (added by divydarshan.js). */
+html body .ddc {
+  padding: 40px 16px;
+  background:
+    radial-gradient(circle at 85% 20%, rgb(224 85 43 / 0.12), transparent 45%),
+    linear-gradient(180deg, #fff8ef 0%, #fdeedd 100%);
+  border-top: 1px solid #f5dcc2;
+  border-bottom: 1px solid #f5dcc2;
+}
+html body .ddc-in {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 48px;
+}
+html body .ddc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #f3cfae;
+  color: var(--dd-sindoor-deep);
+  font-size: 13px;
+  font-weight: 600;
+}
+html body .ddc h2 {
+  margin: 14px 0 10px;
+  font-size: clamp(26px, 3.4vw, 40px);
+  line-height: 1.15;
+  font-weight: 700;
+  color: #2a1a12;
+}
+html body .ddc-lead {
+  margin: 0;
+  max-width: 560px;
+  color: #5b4637;
+  font-size: 16px;
+  line-height: 1.6;
+}
+html body .ddc-points {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+html body .ddc-points li {
+  position: relative;
+  padding-left: 30px;
+  color: #3b2a1f;
+  font-weight: 500;
+  font-size: 15px;
+}
+html body .ddc-points li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+html body .ddc-actions {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+html body .ddc-join {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #25d366, #128c7e);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgb(18 140 126 / 0.3);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+html body .ddc-join:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgb(18 140 126 / 0.38);
+}
+html body .ddc-more {
+  color: var(--dd-sindoor-deep);
+  font-weight: 600;
+  text-decoration: none;
+}
+html body .ddc-more:hover {
+  text-decoration: underline;
+}
+html body .ddc-phone {
+  display: block;
+  width: 260px;
+  padding: 10px;
+  border-radius: 34px;
+  background: #1d1d1f;
+  box-shadow: 0 24px 50px rgb(60 30 10 / 0.28);
+  transform: rotate(3deg);
+  text-decoration: none;
+}
+html body .ddc-screen {
+  display: block;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #efeae2 radial-gradient(rgb(0 0 0 / 0.05) 1px, transparent 1px) 0 0 / 14px 14px;
+}
+html body .ddc-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 14px 10px;
+  background: #0b5c4f;
+  color: #fff;
+}
+html body .ddc-top b {
+  display: block;
+  font-size: 13px;
+}
+html body .ddc-top small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.8;
+}
+html body .ddc-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff3e4;
+  font-size: 18px;
+}
+html body .ddc-chat {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+html body .ddc-msg {
+  display: block;
+  padding: 4px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.08);
+  max-width: 88%;
+}
+html body .ddc-msg img {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+html body .ddc-cap {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 4px 1px;
+  color: #222;
+  font-size: 11.5px;
+}
+html body .ddc-cap time {
+  color: #8a8a8a;
+  font-size: 10px;
+  align-self: flex-end;
+}
+@media (max-width: 767px) {
+  html body .ddc {
+    padding: 32px 16px;
+  }
+  html body .ddc-in {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    text-align: left;
+  }
+  html body .ddc-phone {
+    width: 220px;
+    margin: 0 auto;
+    transform: none;
+  }
+  html body .ddc-msg img {
+    height: 96px;
+  }
+  html body .ddc-join {
+    width: 100%;
+    justify-content: center;
+  }
+  html body .ddc-actions {
+    justify-content: center;
+  }
+}
+
+/* 18. Desktop header: Puja · Bhet · Daily Darshan · My Bookings, from CSS so all four are
+   there from the first paint. The header's own Siddha Store and Gyan links are shown as
+   "Daily Darshan" and "My Bookings" (their addresses redirect there, see next.config.mjs). */
+html body header nav.type-link > a:is([href$="/siddha-store"], [href$="/gyan"]) {
+  display: block !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+html body header nav.type-link > a:is([href$="/siddha-store"], [href$="/gyan"])::before {
+  display: block;
+  font-size: 15px;
+  line-height: 22px;
+}
+html body header nav.type-link > a[href$="/siddha-store"] {
+  order: 3;
+}
+html body header nav.type-link > a[href$="/gyan"] {
+  order: 4;
+}
+html body header nav.type-link > :not(a[href$="/puja"], a[href$="/bhet"], a[href$="/siddha-store"], a[href$="/gyan"]) {
+  order: 5;
+}
+html body header nav.type-link > a[href="/siddha-store"]::before {
+  content: "Daily Darshan";
+}
+html body header nav.type-link > a[href="/gyan"]::before {
+  content: "My Bookings";
+}
+html body header nav.type-link > a[href="/hi/siddha-store"]::before {
+  content: "दैनिक दर्शन";
+}
+html body header nav.type-link > a[href="/hi/gyan"]::before {
+  content: "मेरी बुकिंग";
+}
+html body header nav.type-link > a[href="/bn/siddha-store"]::before {
+  content: "প্রতিদিনের দর্শন";
+}
+html body header nav.type-link > a[href="/bn/gyan"]::before {
+  content: "আমার বুকিং";
+}
+html body header nav.type-link > a[href="/gu/siddha-store"]::before {
+  content: "દૈનિક દર્શન";
+}
+html body header nav.type-link > a[href="/gu/gyan"]::before {
+  content: "મારી બુકિંગ";
+}
+html body header nav.type-link > a[href="/kn/siddha-store"]::before {
+  content: "ದೈನಂದಿನ ದರ್ಶನ";
+}
+html body header nav.type-link > a[href="/kn/gyan"]::before {
+  content: "ನನ್ನ ಬುಕಿಂಗ್";
+}
+html body header nav.type-link > a[href="/ml/siddha-store"]::before {
+  content: "ദിവസേനയുള്ള ദർശനം";
+}
+html body header nav.type-link > a[href="/ml/gyan"]::before {
+  content: "എന്റെ ബുക്കിംഗ്";
+}
+html body header nav.type-link > a[href="/mr/siddha-store"]::before {
+  content: "दैनिक दर्शन";
+}
+html body header nav.type-link > a[href="/mr/gyan"]::before {
+  content: "माझी बुकिंग";
+}
+html body header nav.type-link > a[href="/ta/siddha-store"]::before {
+  content: "தினசரி தரிசனம்";
+}
+html body header nav.type-link > a[href="/ta/gyan"]::before {
+  content: "எனது முன்பதிவு";
+}
+html body header nav.type-link > a[href="/te/siddha-store"]::before {
+  content: "రోజువారీ దర్శనం";
+}
+html body header nav.type-link > a[href="/te/gyan"]::before {
+  content: "నా బుకింగ్‌లు";
+}
+
+/* 19. Mobile bottom bar: always shown (the old site slid it away while scrolling down). */
+html body nav.fixed.bottom-0.md\:hidden {
+  translate: none !important;
+  transform: none !important;
+}
+
+/* 20. Nothing of Utsav's: links to its app and social accounts are hidden (hero "Download
+   App", footer store badges and social icons, the menu's app card), and so is the footer's
+   "Company & Office" block (its company name, address and CIN). The support address is
+   changed to Divy Darshan's by divydarshan.js. */
+html body a[href*="utsav" i]:not([href^="mailto:"], [href^="/"]) {
+  display: none !important;
+}
+html body footer div.col-span-2:has(> div.mt-4.flex.flex-col) {
+  display: none !important;
+}

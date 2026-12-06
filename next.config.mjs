@@ -20,6 +20,8 @@ const CSP = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // No idle "N" badge in dev: it sat on the mobile bottom bar's Home tab. Errors still show.
+  devIndicators: false,
   poweredByHeader: false,
 
   // PGlite (local development database) loads its own WebAssembly; keep it out of the bundle.
@@ -51,7 +53,18 @@ const nextConfig = {
   // Festivals (in every language) go to the home page. Temporary, so not cached as permanent.
   async redirects() {
     const sections = "siddha-store|panchang|rashifal|gyan|blog|blogs|festivals";
+    const langs = "hi|bn|gu|kn|ml|mr|ta|te";
     return [
+      // There is no /en: the language menu's "English" goes to /en/<page>.
+      { source: "/en", destination: "/", permanent: false },
+      { source: "/en/:path*", destination: "/:path*", permanent: false },
+      // The bottom bar's (switched-off) Siddha Store and Gyan tabs are shown as Daily Darshan
+      // and Bookings (public/assets/theme/divydarshan.css): their links lead there.
+      { source: "/siddha-store", destination: "/daily-darshan", permanent: false },
+      { source: `/:lang(${langs})/siddha-store`, destination: "/daily-darshan?lang=:lang", permanent: false },
+      { source: "/gyan", destination: "/user/bookings", permanent: false },
+      { source: `/:lang(${langs})/gyan`, destination: "/user/bookings?lang=:lang", permanent: false },
+      { source: `/:lang(${langs})/daily-darshan/:path*`, destination: "/daily-darshan/:path*?lang=:lang", permanent: false },
       { source: `/:section(${sections})/:path*`, destination: "/", permanent: false },
       { source: `/:lang(hi|bn|gu|kn|ml|mr|ta|te)/:section(${sections})/:path*`, destination: "/:lang", permanent: false },
       // Checkout and account pages are one page in every language: /hi/user/bookings -> /user/bookings?lang=hi.

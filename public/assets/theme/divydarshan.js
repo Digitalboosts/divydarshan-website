@@ -125,16 +125,18 @@
   else window.addEventListener("load", start);
 })();
 
-// Header and menu: more options next to Puja and Bhet, all of them working.
-// - Desktop header: "Upcoming Pujas" and "How it works" (sections of the home page), and
-//   "Help" (WhatsApp) once CONTACT.whatsapp is filled in. The leftover Panchang menu is
-//   hidden by divydarshan.css.
-// - Mobile menu: the empty "Explore" grid gets Puja, Bhet, Upcoming Pujas and How it works.
+// Header, menu and the home page's Daily Darshan section.
+// - Desktop header: "Help" (WhatsApp) once CONTACT.whatsapp is filled in. "Daily Darshan"
+//   and "My Bookings" are done by divydarshan.css (section 18), so they are there from the
+//   first paint. The leftover Panchang menu is hidden by divydarshan.css.
+// - Mobile menu: the empty "Explore" grid gets Puja, Bhet, Daily Darshan and My Bookings.
 //   Its Help link (the old site's WhatsApp) goes to CONTACT.whatsapp, or is hidden until
 //   that is set.
-// - Mobile bottom bar: the old site's logo tab becomes "Home".
-// Everything is added after the page has loaded and React has hydrated it, and added
-// again if React re-renders the header or opens the menu.
+// - Home page: a "Daily Darshan on WhatsApp" section under the hero, with the Join button.
+// - The mobile bottom bar is done by divydarshan.css alone (section 16), so it is right
+//   from the first paint.
+// Everything is added as soon as React has hydrated the header (adding it earlier would be
+// undone by hydration), and added again if React re-renders the header or opens the menu.
 (function () {
   // Your own support numbers, with country code and no "+" (e.g. "919876543210").
   // whatsapp: the Help links and the green WhatsApp button on puja pages.
@@ -144,15 +146,15 @@
 
   var LANG_PREFIX = /^\/(hi|bn|gu|kn|ml|mr|ta|te)(?:\/|$)/;
   var LABELS = {
-    en: { upcoming: "Upcoming Pujas", how: "How it works", help: "Help", home: "Home", puja: "Puja", bhet: "Bhet" },
-    hi: { upcoming: "आगामी पूजा", how: "कैसे काम करता है", help: "सहायता", home: "होम", puja: "पूजा", bhet: "भेंट" },
-    bn: { upcoming: "আসন্ন পূজা", how: "কীভাবে কাজ করে", help: "সাহায্য", home: "হোম", puja: "পূজা", bhet: "ভেট" },
-    gu: { upcoming: "આગામી પૂજા", how: "કેવી રીતે કામ કરે છે", help: "મદદ", home: "હોમ", puja: "પૂજા", bhet: "ભેટ" },
-    kn: { upcoming: "ಮುಂಬರುವ ಪೂಜೆ", how: "ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ", help: "ಸಹಾಯ", home: "ಮುಖಪುಟ", puja: "ಪೂಜೆ", bhet: "ಭೇಟ್" },
-    ml: { upcoming: "വരാനിരിക്കുന്ന പൂജ", how: "എങ്ങനെ പ്രവർത്തിക്കുന്നു", help: "സഹായം", home: "ഹോം", puja: "പൂജ", bhet: "ഭേട്ട്" },
-    mr: { upcoming: "आगामी पूजा", how: "कसे काम करते", help: "मदत", home: "होम", puja: "पूजा", bhet: "भेट" },
-    ta: { upcoming: "வரவிருக்கும் பூஜை", how: "எப்படி செயல்படுகிறது", help: "உதவி", home: "முகப்பு", puja: "பூஜை", bhet: "பேட்" },
-    te: { upcoming: "రాబోయే పూజ", how: "ఎలా పనిచేస్తుంది", help: "సహాయం", home: "హోమ్", puja: "పూజ", bhet: "భేట్" },
+    en: { bookings: "My Bookings", bookingsTab: "Bookings", help: "Help", home: "Home", puja: "Puja", bhet: "Bhet" },
+    hi: { bookings: "मेरी बुकिंग", bookingsTab: "बुकिंग", help: "सहायता", home: "होम", puja: "पूजा", bhet: "भेंट" },
+    bn: { bookings: "আমার বুকিং", bookingsTab: "বুকিং", help: "সাহায্য", home: "হোম", puja: "পূজা", bhet: "ভেট" },
+    gu: { bookings: "મારી બુકિંગ", bookingsTab: "બુકિંગ", help: "મદદ", home: "હોમ", puja: "પૂજા", bhet: "ભેટ" },
+    kn: { bookings: "ನನ್ನ ಬುಕಿಂಗ್", bookingsTab: "ಬುಕಿಂಗ್", help: "ಸಹಾಯ", home: "ಮುಖಪುಟ", puja: "ಪೂಜೆ", bhet: "ಭೇಟ್" },
+    ml: { bookings: "എന്റെ ബുക്കിംഗ്", bookingsTab: "ബുക്കിംഗ്", help: "സഹായം", home: "ഹോം", puja: "പൂജ", bhet: "ഭേട്ട്" },
+    mr: { bookings: "माझी बुकिंग", bookingsTab: "बुकिंग", help: "मदत", home: "होम", puja: "पूजा", bhet: "भेट" },
+    ta: { bookings: "எனது முன்பதிவு", bookingsTab: "முன்பதிவு", help: "உதவி", home: "முகப்பு", puja: "பூஜை", bhet: "பேட்" },
+    te: { bookings: "నా బుకింగ్‌లు", bookingsTab: "బుకింగ్", help: "సహాయం", home: "హోమ్", puja: "పూజ", bhet: "భేట్" },
   };
 
   var m = location.pathname.match(LANG_PREFIX);
@@ -161,16 +163,24 @@
   var L = LABELS[lang];
   var OLD_HELP = 'a[href*="phone=918044630858"]';
   var OLD_PHONE = 'a[href^="tel:+918044630858"]';
+  // The account pages take the language as ?lang= (not a path prefix).
+  var BOOKINGS = "/user/bookings" + (m ? "?lang=" + lang : "");
+  var DARSHAN = "/daily-darshan" + (m ? "?lang=" + lang : "");
+  var JOIN = "/daily-darshan/join" + (m ? "?lang=" + lang : "");
 
-  // Home page sections the links go to (the same markup in every language).
-  var ANCHORS = {
-    upcoming: "main section.w-full.flex-col.gap-6.py-10",
-    "how-it-works": "main section.from-pink_600",
+  // Same words as the Daily Darshan page (app/(account)/daily-darshan/text.ts).
+  var DARSHAN_TEXT = {
+    en: {"navFull": "Daily Darshan", "eyebrow": "Every morning · Free", "title": "Daily Darshan on WhatsApp", "subtitle": "Start your day with the darshan of famous temples. Every day we share fresh photos of the deity's shringar and aarti in our WhatsApp community.", "join": "Join WhatsApp Community", "learn": "How it works", "points": ["Fresh temple photos every day", "Festival & tithi reminders", "First to know about special pujas"], "group": "Divy Darshan Daily", "groupSub": "Community", "cap1": "🌅 Today's morning darshan", "cap2": "🪔 Evening aarti darshan"},
+    hi: {"navFull": "दैनिक दर्शन", "eyebrow": "हर सुबह · मुफ़्त", "title": "रोज़ के दर्शन, WhatsApp पर", "subtitle": "प्रसिद्ध मंदिरों के दर्शन से अपने दिन की शुरुआत करें। हम हर दिन भगवान के श्रृंगार और आरती की नई तस्वीरें अपनी WhatsApp कम्युनिटी में भेजते हैं।", "join": "WhatsApp कम्युनिटी से जुड़ें", "learn": "कैसे काम करता है", "points": ["हर दिन मंदिरों की नई तस्वीरें", "त्योहार और तिथि की याद", "विशेष पूजा की सबसे पहले जानकारी"], "group": "दिव्य दर्शन डेली", "groupSub": "कम्युनिटी", "cap1": "🌅 आज के प्रातः दर्शन", "cap2": "🪔 संध्या आरती दर्शन"},
+    bn: {"navFull": "প্রতিদিনের দর্শন", "eyebrow": "প্রতিদিন সকালে · বিনামূল্যে", "title": "প্রতিদিনের দর্শন, WhatsApp-এ", "subtitle": "বিখ্যাত মন্দিরের দর্শন দিয়ে আপনার দিন শুরু করুন। আমরা প্রতিদিন দেবতার শৃঙ্গার ও আরতির নতুন ছবি আমাদের WhatsApp কমিউনিটিতে শেয়ার করি।", "join": "WhatsApp কমিউনিটিতে যোগ দিন", "learn": "কীভাবে কাজ করে", "points": ["প্রতিদিন মন্দিরের নতুন ছবি", "পার্বণ ও তিথির রিমাইন্ডার", "বিশেষ পূজার খবর সবার আগে"], "group": "দিব্য দর্শন ডেইলি", "groupSub": "কমিউনিটি", "cap1": "🌅 আজকের প্রভাতী দর্শন", "cap2": "🪔 সন্ধ্যা আরতির দর্শন"},
+    gu: {"navFull": "દૈનિક દર્શન", "eyebrow": "દરરોજ સવારે · મફત", "title": "રોજના દર્શન, WhatsApp પર", "subtitle": "પ્રસિદ્ધ મંદિરોના દર્શનથી તમારા દિવસની શરૂઆત કરો. અમે દરરોજ ભગવાનના શૃંગાર અને આરતીના નવા ફોટા અમારી WhatsApp કમ્યુનિટીમાં મોકલીએ છીએ.", "join": "WhatsApp કમ્યુનિટીમાં જોડાઓ", "learn": "કેવી રીતે કામ કરે છે", "points": ["દરરોજ મંદિરોના નવા ફોટા", "તહેવાર અને તિથિની યાદ", "વિશેષ પૂજાની સૌથી પહેલા જાણકારી"], "group": "દિવ્ય દર્શન ડેઇલી", "groupSub": "કમ્યુનિટી", "cap1": "🌅 આજના પ્રાતઃ દર્શન", "cap2": "🪔 સંધ્યા આરતી દર્શન"},
+    kn: {"navFull": "ದೈನಂದಿನ ದರ್ಶನ", "eyebrow": "ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ · ಉಚಿತ", "title": "ದಿನನಿತ್ಯದ ದರ್ಶನ, WhatsApp ನಲ್ಲಿ", "subtitle": "ಪ್ರಸಿದ್ಧ ದೇವಾಲಯಗಳ ದರ್ಶನದೊಂದಿಗೆ ನಿಮ್ಮ ದಿನವನ್ನು ಆರಂಭಿಸಿ. ನಾವು ಪ್ರತಿದಿನ ದೇವರ ಅಲಂಕಾರ ಮತ್ತು ಆರತಿಯ ಹೊಸ ಫೋಟೋಗಳನ್ನು ನಮ್ಮ WhatsApp ಕಮ್ಯುನಿಟಿಯಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳುತ್ತೇವೆ.", "join": "WhatsApp ಕಮ್ಯುನಿಟಿಗೆ ಸೇರಿ", "learn": "ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ", "points": ["ಪ್ರತಿದಿನ ದೇವಾಲಯಗಳ ಹೊಸ ಫೋಟೋಗಳು", "ಹಬ್ಬ ಮತ್ತು ತಿಥಿಗಳ ನೆನಪು", "ವಿಶೇಷ ಪೂಜೆಗಳ ಮಾಹಿತಿ ಮೊದಲು"], "group": "ದಿವ್ಯ ದರ್ಶನ ಡೈಲಿ", "groupSub": "ಕಮ್ಯುನಿಟಿ", "cap1": "🌅 ಇಂದಿನ ಪ್ರಾತಃ ದರ್ಶನ", "cap2": "🪔 ಸಂಜೆಯ ಆರತಿ ದರ್ಶನ"},
+    ml: {"navFull": "ദിവസേനയുള്ള ദർശനം", "eyebrow": "എല്ലാ ദിവസവും രാവിലെ · സൗജന്യം", "title": "ദിവസേനയുള്ള ദർശനം, WhatsApp-ൽ", "subtitle": "പ്രശസ്ത ക്ഷേത്രങ്ങളുടെ ദർശനത്തോടെ നിങ്ങളുടെ ദിവസം ആരംഭിക്കൂ. എല്ലാ ദിവസവും ദേവന്റെ അലങ്കാരത്തിന്റെയും ആരതിയുടെയും പുതിയ ചിത്രങ്ങൾ ഞങ്ങളുടെ WhatsApp കമ്മ്യൂണിറ്റിയിൽ പങ്കിടുന്നു.", "join": "WhatsApp കമ്മ്യൂണിറ്റിയിൽ ചേരൂ", "learn": "ഇത് എങ്ങനെ പ്രവർത്തിക്കുന്നു", "points": ["എല്ലാ ദിവസവും ക്ഷേത്രങ്ങളുടെ പുതിയ ചിത്രങ്ങൾ", "ആഘോഷങ്ങളുടെയും തിഥികളുടെയും ഓർമ്മപ്പെടുത്തൽ", "പ്രത്യേക പൂജകളെക്കുറിച്ച് ആദ്യം അറിയാം"], "group": "ദിവ്യ ദർശൻ ഡെയ്‌ലി", "groupSub": "കമ്മ്യൂണിറ്റി", "cap1": "🌅 ഇന്നത്തെ പ്രഭാത ദർശനം", "cap2": "🪔 സന്ധ്യാ ആരതി ദർശനം"},
+    mr: {"navFull": "दैनिक दर्शन", "eyebrow": "दररोज सकाळी · मोफत", "title": "रोजचे दर्शन, WhatsApp वर", "subtitle": "प्रसिद्ध मंदिरांच्या दर्शनाने तुमच्या दिवसाची सुरुवात करा. आम्ही दररोज देवाच्या शृंगाराचे आणि आरतीचे नवे फोटो आमच्या WhatsApp कम्युनिटीमध्ये शेअर करतो.", "join": "WhatsApp कम्युनिटीमध्ये सामील व्हा", "learn": "हे कसे काम करते", "points": ["दररोज मंदिरांचे नवे फोटो", "सण आणि तिथींची आठवण", "विशेष पूजांची माहिती सर्वात आधी"], "group": "दिव्य दर्शन डेली", "groupSub": "कम्युनिटी", "cap1": "🌅 आजचे प्रातः दर्शन", "cap2": "🪔 संध्या आरती दर्शन"},
+    ta: {"navFull": "தினசரி தரிசனம்", "eyebrow": "தினமும் காலை · இலவசம்", "title": "தினசரி தரிசனம், WhatsApp-இல்", "subtitle": "புகழ்பெற்ற கோயில்களின் தரிசனத்துடன் உங்கள் நாளைத் தொடங்குங்கள். தினமும் இறைவனின் அலங்காரம் மற்றும் ஆரத்தியின் புதிய படங்களை எங்கள் WhatsApp சமூகத்தில் பகிர்கிறோம்.", "join": "WhatsApp சமூகத்தில் இணையுங்கள்", "learn": "இது எப்படி செயல்படுகிறது", "points": ["தினமும் கோயில்களின் புதிய படங்கள்", "திருவிழா மற்றும் திதி நினைவூட்டல்கள்", "சிறப்பு பூஜைகள் பற்றி முதலில் அறியலாம்"], "group": "திவ்ய தர்ஷன் டெய்லி", "groupSub": "சமூகம்", "cap1": "🌅 இன்றைய காலை தரிசனம்", "cap2": "🪔 மாலை ஆரத்தி தரிசனம்"},
+    te: {"navFull": "రోజువారీ దర్శనం", "eyebrow": "ప్రతిరోజూ ఉదయం · ఉచితం", "title": "రోజువారీ దర్శనం, WhatsApp లో", "subtitle": "ప్రసిద్ధ ఆలయాల దర్శనంతో మీ రోజును ప్రారంభించండి. ప్రతిరోజూ దేవుని అలంకరణ మరియు ఆరతి కొత్త ఫోటోలను మా WhatsApp కమ్యూనిటీలో పంచుకుంటాము.", "join": "WhatsApp కమ్యూనిటీలో చేరండి", "learn": "ఇది ఎలా పనిచేస్తుంది", "points": ["ప్రతిరోజూ ఆలయాల కొత్త ఫోటోలు", "పండుగలు మరియు తిథుల రిమైండర్లు", "ప్రత్యేక పూజల గురించి ముందుగా తెలుసుకోండి"], "group": "దివ్య దర్శన్ డైలీ", "groupSub": "కమ్యూనిటీ", "cap1": "🌅 నేటి ప్రాతః దర్శనం", "cap2": "🪔 సాయంత్రం ఆరతి దర్శనం"},
   };
-
-  function homeLink(id) {
-    return (location.pathname === home ? "" : home) + "#" + id;
-  }
+  var D = DARSHAN_TEXT[lang];
 
   function helpLink() {
     return "https://wa.me/" + CONTACT.whatsapp;
@@ -178,21 +188,11 @@
 
   function items() {
     var list = [
-      { key: "upcoming", href: homeLink("upcoming"), label: L.upcoming },
-      { key: "how", href: homeLink("how-it-works"), label: L.how },
+      { key: "darshan", href: DARSHAN, label: D.navFull },
+      { key: "bookings", href: BOOKINGS, label: L.bookings },
     ];
     if (CONTACT.whatsapp) list.push({ key: "help", href: helpLink(), label: L.help, external: true });
     return list;
-  }
-
-  function markAnchors() {
-    for (var id in ANCHORS) {
-      var el = document.querySelector(ANCHORS[id]);
-      if (el && !el.id) {
-        el.id = id;
-        el.style.scrollMarginTop = "80px";
-      }
-    }
   }
 
   // Desktop header: copies of the Puja link, so they look and behave the same.
@@ -201,7 +201,11 @@
     if (!nav || nav.querySelector("[data-dd-nav]")) return;
     var model = nav.querySelector('a[href$="/puja"]');
     if (!model) return;
-    items().forEach(function (item) {
+    // Daily Darshan and My Bookings are the header's own links, relabelled by divydarshan.css
+    // (section 18), so only Help is added here.
+    items().filter(function (item) {
+      return item.external;
+    }).forEach(function (item) {
       var a = model.cloneNode(true);
       a.setAttribute("href", item.href);
       a.setAttribute("data-dd-nav", item.key);
@@ -215,7 +219,7 @@
   }
 
   // Mobile menu "Explore" grid: copies of its own cards (whose links are all hidden).
-  var EMOJI = { puja: "🪔", bhet: "🙏", upcoming: "📅", how: "📖", help: "💬" };
+  var EMOJI = { puja: "🪔", bhet: "🙏", darshan: "🛕", bookings: "📋", help: "💬" };
   function drawerExplore() {
     var grids = document.querySelectorAll("nav.gap-section-head > div.grid");
     for (var i = 0; i < grids.length; i++) {
@@ -247,12 +251,6 @@
           a.target = "_blank";
           a.rel = "noopener noreferrer";
         }
-        // A link to a section of the page it is on doesn't load a new page: close the menu.
-        a.addEventListener("click", function () {
-          var menu = this.closest("div.fixed.inset-0");
-          var close = menu && menu.querySelector("button[aria-label]");
-          if (close && this.getAttribute("href").charAt(0) === "#") close.click();
-        });
         grid.appendChild(a);
       });
     }
@@ -283,34 +281,72 @@
     }
   }
 
-  // Mobile bottom bar: the logo tab (link to the home page) becomes "Home".
-  function bottomBar() {
-    var tabs = document.querySelectorAll("nav.fixed.bottom-0 a");
-    for (var i = 0; i < tabs.length; i++) {
-      var a = tabs[i];
-      if (a.getAttribute("href") !== home) continue;
-      // The old logo is one glyph, or two (shape and accent colour) on the current page.
-      var glyphs = a.querySelectorAll(".tab-glyph");
-      for (var j = 0; j < glyphs.length; j++) {
-        var g = glyphs[j];
-        if (/utsav[a-z-]*-accent/.test(g.className)) {
-          g.style.display = "none";
-          continue;
-        }
-        var url = "url(/assets/tabs/home" + (/utsav-active/.test(g.className) ? "-active" : "") + ".svg)";
-        if (g.style.getPropertyValue("--tab-glyph") !== url) g.style.setProperty("--tab-glyph", url);
-      }
-      var label = a.querySelector(".type-tab-label") || a.lastElementChild;
-      if (label && label.textContent !== L.home) label.textContent = L.home;
-    }
+  // Home page: the Daily Darshan section, under the hero (and its photo strip).
+  var WA_ICON =
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2Zm5.8 14.12c-.24.68-1.42 1.3-1.95 1.34-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.94-4.66-4.12-.13-.18-1.1-1.47-1.1-2.8 0-1.33.7-1.99.95-2.26.24-.27.53-.34.71-.34l.51.01c.16 0 .39-.06.6.46.24.56.8 1.94.87 2.08.07.14.12.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.6-.14.25.09 1.57.74 1.84.88.27.14.45.2.52.32.07.11.07.66-.17 1.33Z"/></svg>';
+  // Temple photos in the phone (replace with your own daily photos any time).
+  var PHOTOS = ["/assets/home/marquee/3img.webp", "/assets/home/marquee/7img.webp"];
+
+  function esc(text) {
+    return String(text).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  function darshanSection() {
+    if (location.pathname !== home && location.pathname !== home + "/") return;
+    var main = document.querySelector("main");
+    if (!main || main.querySelector("[data-dd-darshan]")) return;
+    var h1 = main.querySelector("h1");
+    var hero = h1;
+    while (hero && hero.parentElement !== main) hero = hero.parentElement;
+    if (!hero) return;
+    // The hero's photo strip comes right after it: go below that.
+    var after = hero.nextElementSibling && hero.nextElementSibling.querySelector("img") && !hero.nextElementSibling.querySelector("h2")
+      ? hero.nextElementSibling
+      : hero;
+    var box = document.createElement("section");
+    box.className = "ddc";
+    box.setAttribute("data-dd-darshan", "");
+    box.setAttribute("aria-labelledby", "ddc-title");
+    box.innerHTML =
+      '<div class="ddc-in">' +
+      '<div class="ddc-text">' +
+      '<span class="ddc-eyebrow">🛕 ' + esc(D.eyebrow) + "</span>" +
+      '<h2 id="ddc-title">' + esc(D.title) + "</h2>" +
+      '<p class="ddc-lead">' + esc(D.subtitle) + "</p>" +
+      '<ul class="ddc-points">' +
+      D.points.map(function (x) {
+        return "<li>" + esc(x) + "</li>";
+      }).join("") +
+      "</ul>" +
+      '<div class="ddc-actions">' +
+      '<a class="ddc-join" href="' + JOIN + '" target="_blank" rel="noopener noreferrer">' + WA_ICON + "<span>" + esc(D.join) + "</span></a>" +
+      '<a class="ddc-more" href="' + DARSHAN + '">' + esc(D.learn) + " →</a>" +
+      "</div>" +
+      "</div>" +
+      '<a class="ddc-phone" href="' + DARSHAN + '" aria-label="' + esc(D.navFull) + '">' +
+      '<span class="ddc-screen">' +
+      '<span class="ddc-top"><span class="ddc-avatar">🛕</span><span><b>' + esc(D.group) + "</b><small>" + esc(D.groupSub) + "</small></span></span>" +
+      '<span class="ddc-chat">' +
+      [D.cap1, D.cap2].map(function (cap, i) {
+        return (
+          '<span class="ddc-msg"><img src="' + PHOTOS[i] + '" alt="" loading="lazy"><span class="ddc-cap">' + esc(cap) +
+          "<time>" + (i ? "19:05" : "6:15") + "</time></span></span>"
+        );
+      }).join("") +
+      "</span>" +
+      "</span>" +
+      "</a>" +
+      "</div>";
+    after.after(box);
   }
 
   function apply() {
-    markAnchors();
     desktopNav();
     drawerExplore();
     helpButton();
-    bottomBar();
+    darshanSection();
   }
 
   var queued = false;
@@ -325,14 +361,29 @@
 
   function start() {
     apply();
-    // The sections only get their ids now, so go to the one in the address ourselves.
-    var target = location.hash && document.getElementById(location.hash.slice(1));
-    if (target) target.scrollIntoView({ behavior: "smooth" });
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
   }
 
-  if (document.readyState === "complete") start();
-  else window.addEventListener("load", start);
+  // Start once React has hydrated the header (its element then carries React's keys),
+  // or at the latest when the page has loaded.
+  var started = false;
+  function startOnce() {
+    if (started) return;
+    started = true;
+    clearInterval(timer);
+    start();
+  }
+  function hydrated() {
+    var header = document.querySelector("header");
+    if (!header) return false;
+    for (var key in header) if (key.indexOf("__reactFiber") === 0) return true;
+    return false;
+  }
+  var timer = setInterval(function () {
+    if (hydrated()) startOnce();
+  }, 50);
+  if (document.readyState === "complete") startOnce();
+  else window.addEventListener("load", startOnce);
 })();
 
 // The old site's name in the page text becomes Divy Darshan, in every language.
@@ -349,11 +400,13 @@
   var m = location.pathname.match(/^\/(hi|bn|gu|kn|ml|mr|ta|te)(?:\/|$)/);
   var lang = m ? m[1] : "en";
   var END = "(?=\\s|[?:,.!।)\"']|$)";
+  var SUPPORT_EMAIL = "info@digitalboosts.com";
 
   var ENGLISH = [
     // Footer copyright line: the old company becomes Divy Darshan.
     // (every language: the company name up to "Ltd." / "लि." / "লিমিটেড।" etc.)
     [/©\s*[\d০-৯]{4}\s+(?:Nirvann|निर्वाण|নির্বান|નિર્વાણ|ನಿರ್ವಣ್).*?(?:Ltd|लि|লিমিটেড|લિ|ಲಿಮಿಟೆಡ್)[.।]/g, "© " + new Date().getFullYear() + " Divy Darshan."],
+    [/support@utsavapp\.in/g, SUPPORT_EMAIL],
     [/\b(?:the )?Utsav App\b/g, "Divy Darshan"],
     [/\bUTSAV APP\b/g, "DIVY DARSHAN"],
     [/\bUtsav\b/g, "Divy Darshan"],
@@ -361,16 +414,24 @@
   var RULES = {
     hi: [
       [/उत्सव\s?(?:ऐप|एप|App)/g, "दिव्य दर्शन"],
+      // Page titles: "उत्सव पूजा | …", "उत्सव - …"
+      [/^उत्सव(?= (?:पूजा|-))/, "दिव्य दर्शन"],
       [new RegExp("उत्सव(?=\\s(?:पर|के|को|का|की|से|में|ने)" + END + "|\\s?[?:,।]|\\s*$)", "g"), "दिव्य दर्शन"],
     ],
     mr: [
       [/उत्सव\s?(?:अ‍ॅप|ॲप|अॅप|App)/g, "दिव्य दर्शन"],
-      [new RegExp("उत्सव(?=(?:सोबत|वरील|वर|बद्दल|ला|चे|ची|चा)" + END + "|\\sहे" + END + "|[?:,।]|$)", "g"), "दिव्य दर्शन"],
+      [/^उत्सव(?= (?:पूजा|-))/, "दिव्य दर्शन"],
+      [/उत्सव(?= का निवडा)/g, "दिव्य दर्शन"],
+      [new RegExp("उत्सव(?=(?:मध्ये|सोबत|वरील|वर|बद्दल|ला|चे|ची|चा)" + END + "|\\sहे" + END + "|[?:,।]|$)", "g"), "दिव्य दर्शन"],
     ],
     bn: [[new RegExp("উৎসব(?=(?:ের|এর|ে|কে)?" + END + ")(?!\\sও\\s)", "g"), "দিব্য দর্শন"]],
     gu: [[new RegExp("ઉત્સવ(?=(?:ને|ની|નો|ના|માં)?" + END + ")", "g"), "દિવ્ય દર્શન"]],
-    kn: [[new RegExp("ಉತ್ಸವ್?(?=(?:ದೊಂದಿಗೆ|ವು|ದಲ್ಲಿ|ದ|ಕ್ಕೆ)?" + END + ")", "g"), "ದಿವ್ಯ ದರ್ಶನ"]],
+    kn: [
+      [/ಉತ್ಸವವನ್ನು(?= ಏಕೆ ಆಯ್ಕೆ)/g, "ದಿವ್ಯ ದರ್ಶನವನ್ನು"],
+      [new RegExp("ಉತ್ಸವ್?(?=(?:ದೊಂದಿಗೆ|ವು|ದಲ್ಲಿ|ದ|ಕ್ಕೆ)?" + END + ")", "g"), "ದಿವ್ಯ ದರ್ಶನ"],
+    ],
     ml: [
+      [/ഉത്സവിലേക്ക്/g, "ദിവ്യ ദർശനിലേക്ക്"],
       [/ഉത്സവിനൊപ്പം/g, "ദിവ്യ ദർശനൊപ്പം"],
       [/ഉത്സവിനെക്കുറിച്ച്/g, "ദിവ്യ ദർശനെക്കുറിച്ച്"],
       [/ഉത്സവിലെ/g, "ദിവ്യ ദർശനിലെ"],
@@ -378,7 +439,11 @@
       [/ഉത്സവിന്/g, "ദിവ്യ ദർശന്"],
       [/ഉത്സവ്/g, "ദിവ്യ ദർശൻ"],
     ],
-    ta: [[/உத்சவ்/g, "திவ்ய தர்ஷன்"]],
+    ta: [
+      // "Utsav" + a case ending (உத்சவ்வுக்கு, உத்சவ்வில், …): the ending joins தர்ஷன.
+      [/உத்சவ்வ(?=[\u0BBE-\u0BCC])/g, "திவ்ய தர்ஷன"],
+      [/உத்சவ்/g, "திவ்ய தர்ஷன்"],
+    ],
     te: [[/ఉత్సవ్/g, "దివ్య దర్శన్"]],
   };
   var rules = (RULES[lang] || []).concat(ENGLISH);
@@ -404,6 +469,8 @@
     if (root.nodeType !== 1) return;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (var n = walker.nextNode(); n; n = walker.nextNode()) fixNode(n);
+    var mails = root.querySelectorAll('a[href^="mailto:support@utsavapp"]');
+    for (var i = 0; i < mails.length; i++) mails[i].setAttribute("href", "mailto:" + SUPPORT_EMAIL);
   }
 
   function fixTitle() {

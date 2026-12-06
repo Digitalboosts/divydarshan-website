@@ -21,6 +21,9 @@ function required(name: string): string {
   return value;
 }
 
+// The Daily Darshan WhatsApp channel (public link); WHATSAPP_COMMUNITY_URL overrides it.
+const DEFAULT_WHATSAPP_COMMUNITY_URL = "https://whatsapp.com/channel/0029Vb9haw0JJhzf7VlFQO1J";
+
 export const env = {
   isProd,
 
@@ -81,6 +84,12 @@ export const env = {
   },
   freeShippingAbove(): number {
     return int(process.env.FREE_SHIPPING_ABOVE_PAISE, 0);
+  },
+
+  /** Invite link of the WhatsApp community (Daily Darshan), e.g. https://chat.whatsapp.com/… */
+  whatsappCommunityUrl(): string | undefined {
+    const url = process.env.WHATSAPP_COMMUNITY_URL?.trim() || DEFAULT_WHATSAPP_COMMUNITY_URL;
+    return /^https:\/\//.test(url) ? url : undefined;
   },
 
   /** Public address of the site (SITE_URL, else Vercel's production domain), if known. */

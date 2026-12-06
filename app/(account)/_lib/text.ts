@@ -5,6 +5,7 @@ const en = {
   puja: "Puja",
   bhet: "Bhet",
   myBookings: "My bookings",
+  bookingsTab: "Bookings",
   addresses: "Addresses",
   login: "Login",
   logout: "Logout",
@@ -170,6 +171,7 @@ const hi: Text = {
   puja: "पूजा",
   bhet: "भेंट",
   myBookings: "मेरी बुकिंग",
+  bookingsTab: "बुकिंग",
   addresses: "पते",
   login: "लॉगिन",
   logout: "लॉगआउट",
@@ -343,4 +345,21 @@ export function withLang(path: string, lang: string): string {
 /** The reference site's page in the language (its pages live under /hi, /bn, …). */
 export function sitePath(path: string, lang: string): string {
   return lang === "en" ? path : `/${lang}${path === "/" ? "" : path}`;
+}
+
+/** Navigation labels (header and bottom tabs) in every language of the site. */
+export type NavText = { home: string; puja: string; bhet: string; darshan: string; dailyDarshan: string; bookings: string; myBookings: string };
+const NAV: Record<string, NavText> = {
+  en: { home: "Home", puja: "Puja", bhet: "Bhet", darshan: "Darshan", dailyDarshan: "Daily Darshan", bookings: "Bookings", myBookings: "My Bookings" },
+  hi: { home: "होम", puja: "पूजा", bhet: "भेंट", darshan: "दर्शन", dailyDarshan: "दैनिक दर्शन", bookings: "बुकिंग", myBookings: "मेरी बुकिंग" },
+  bn: { home: "হোম", puja: "পূজা", bhet: "ভেট", darshan: "দর্শন", dailyDarshan: "প্রতিদিনের দর্শন", bookings: "বুকিং", myBookings: "আমার বুকিং" },
+  gu: { home: "હોમ", puja: "પૂજા", bhet: "ભેટ", darshan: "દર્શન", dailyDarshan: "દૈનિક દર્શન", bookings: "બુકિંગ", myBookings: "મારી બુકિંગ" },
+  kn: { home: "ಮುಖಪುಟ", puja: "ಪೂಜೆ", bhet: "ಭೇಟ್", darshan: "ದರ್ಶನ", dailyDarshan: "ದೈನಂದಿನ ದರ್ಶನ", bookings: "ಬುಕಿಂಗ್", myBookings: "ನನ್ನ ಬುಕಿಂಗ್" },
+  ml: { home: "ഹോം", puja: "പൂജ", bhet: "ഭേട്ട്", darshan: "ദർശനം", dailyDarshan: "ദിവസേനയുള്ള ദർശനം", bookings: "ബുക്കിംഗ്", myBookings: "എന്റെ ബുക്കിംഗ്" },
+  mr: { home: "होम", puja: "पूजा", bhet: "भेट", darshan: "दर्शन", dailyDarshan: "दैनिक दर्शन", bookings: "बुकिंग", myBookings: "माझी बुकिंग" },
+  ta: { home: "முகப்பு", puja: "பூஜை", bhet: "பேட்", darshan: "தரிசனம்", dailyDarshan: "தினசரி தரிசனம்", bookings: "முன்பதிவு", myBookings: "எனது முன்பதிவு" },
+  te: { home: "హోమ్", puja: "పూజ", bhet: "భేట్", darshan: "దర్శనం", dailyDarshan: "రోజువారీ దర్శనం", bookings: "బుకింగ్", myBookings: "నా బుకింగ్‌లు" },
+};
+export function navFor(lang: string): NavText {
+  return NAV[lang] ?? NAV.en!;
 }

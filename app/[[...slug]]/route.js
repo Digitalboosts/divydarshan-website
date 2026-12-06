@@ -10,7 +10,7 @@ const SITE_DIR = path.join(process.cwd(), "site");
 // Divy Darshan theme: fonts, public/assets/theme/divydarshan.css and divydarshan.js, added at the end of
 // every page's <head> so they load after (and override) the site's own stylesheets.
 // Bump THEME_VERSION after editing either file so browsers fetch the new one.
-const THEME_VERSION = "24";
+const THEME_VERSION = "35";
 const THEME_TAGS = [
   '<link rel="preconnect" href="https://fonts.googleapis.com"/>',
   '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>',
@@ -91,9 +91,19 @@ function ownLinks(html) {
   return out + fixUrls(html.slice(last));
 }
 
+// Divy Darshan's icons in place of the saved pages' own favicon link (?v= so browsers that
+// kept the old site's icon fetch the new one). Bump ICON_VERSION after changing the icons.
+const ICON_VERSION = "dd1";
+const ICON_TAGS = [
+  `<link rel="icon" href="/favicon.ico?v=${ICON_VERSION}" sizes="48x48"/>`,
+  `<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=${ICON_VERSION}"/>`,
+  `<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=${ICON_VERSION}"/>`,
+].join("");
+
 function withTheme(html) {
+  html = html.replace(/<link rel="icon" href="\/favicon\.ico" ?\/>/g, "");
   const end = html.indexOf("</head>");
-  return end === -1 ? html : html.slice(0, end) + THEME_TAGS + html.slice(end);
+  return end === -1 ? html : html.slice(0, end) + ICON_TAGS + THEME_TAGS + html.slice(end);
 }
 
 // Switched off for launch (Puja and Bhet only): these sections, in every language, are not

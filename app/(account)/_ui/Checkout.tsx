@@ -12,6 +12,7 @@ import type { Booking, BookingAddOn } from "@/lib/booking";
 import { api, day, fetchMe, readSavedCart, rupees, syncHeaderUser, type Me } from "../_lib/client";
 import { sitePath, textFor, withLang, type Text } from "../_lib/text";
 import { AddressForm, addressText, loadAddresses, type Address } from "./Addresses";
+import { SiteHeader } from "./SiteHeader";
 
 /** The WhatsApp number used last time, to fill in next time. */
 const WHATSAPP_KEY = "dd_whatsapp";
@@ -272,28 +273,23 @@ export function Checkout({ booking, lang }: { booking: Booking; lang: string }) 
 
   const frame = (children: React.ReactNode, cta = false) => (
     <div className={cta ? "dd-has-cta" : undefined}>
-      <header className="dd-flowtop">
-        <div className="dd-flowtop-in">
-          <a className="dd-logo" href={sitePath("/", lang)} aria-label="Divy Darshan">
-            <img src="/assets/brand/divy-darshan-logo.webp" alt="Divy Darshan" />
-          </a>
-          {!booking.closed && (
-            <ol className="dd-steps" aria-label="Steps">
-              {stepNames.map((s, i) => (
-                <li
-                  key={s.key}
-                  className={"dd-step" + (i < currentIndex ? " done" : i === currentIndex ? " on" : "")}
-                  aria-current={i === currentIndex ? "step" : undefined}
-                >
-                  <span className="dot">{i < currentIndex ? "✓" : i + 1}</span>
-                  <span className="label">{s.label}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-          <span className="spacer" />
+      <SiteHeader lang={lang} />
+      {!booking.closed && (
+        <div className="dd-flowsteps">
+          <ol className="dd-steps" aria-label="Steps">
+            {stepNames.map((s, i) => (
+              <li
+                key={s.key}
+                className={"dd-step" + (i < currentIndex ? " done" : i === currentIndex ? " on" : "")}
+                aria-current={i === currentIndex ? "step" : undefined}
+              >
+                <span className="dot">{i < currentIndex ? "✓" : i + 1}</span>
+                <span className="label">{s.label}</span>
+              </li>
+            ))}
+          </ol>
         </div>
-      </header>
+      )}
       <main className="dd-main">{children}</main>
     </div>
   );
