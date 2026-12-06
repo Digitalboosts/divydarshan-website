@@ -83,6 +83,14 @@ export const env = {
     return int(process.env.FREE_SHIPPING_ABOVE_PAISE, 0);
   },
 
+  /** Public address of the site (SITE_URL, else Vercel's production domain), if known. */
+  siteUrl(): string | undefined {
+    const url =
+      process.env.SITE_URL ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+    return url ? url.replace(/\/+$/, "") : undefined;
+  },
+
   /** Vercel Cron sends `Authorization: Bearer $CRON_SECRET`. */
   cronSecret(): string | undefined {
     return process.env.CRON_SECRET;

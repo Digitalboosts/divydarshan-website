@@ -4,12 +4,28 @@ import { useEffect, useState } from "react";
 import { api, syncHeaderUser, type Me } from "../_lib/client";
 import { textFor } from "../_lib/text";
 
-/** Email → 6-digit code (by email) → (first time) name. Calls onDone with the logged-in user. */
-export function Login({ lang, onDone, title }: { lang: string; onDone: (me: Me) => void; title?: string }) {
+/**
+ * Email → 6-digit code (by email) → (first time) name. Calls onDone with the logged-in user.
+ * `initial` is the email and code from the email's "Log in" button: they are filled in.
+ */
+export function Login({
+  lang,
+  onDone,
+  title,
+  next,
+  initial,
+}: {
+  lang: string;
+  onDone: (me: Me) => void;
+  title?: string;
+  /** Where the email's "Log in" button goes after logging in. */
+  next?: string;
+  initial?: { email: string; code: string };
+}) {
   const t = textFor(lang);
-  const [step, setStep] = useState<"email" | "code" | "name">("email");
-  const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
+  const [step, setStep] = useState<"email" | "code" | "name">(initial ? "code" : "email");
+  const [email, setEmail] = useState(initial?.email ?? "");
+  const [code, setCode] = useState(initial?.code ?? "");
   const [name, setName] = useState("");
   const [devCode, setDevCode] = useState<string | null>(null);
   const [wait, setWait] = useState(0);
@@ -37,7 +53,7 @@ export function Login({ lang, onDone, title }: { lang: string; onDone: (me: Me) 
 
   const send = () =>
     run(async () => {
-      const res = await api<{ devCode?: string }>("auth/otp/send", { body: { email: email.trim() } });
+      const res = await api<{ devCode?: string }>("auth/otp/send", { body: { email: email.trim(), lang, next } });
       setDevCode(res.devCode ?? null);
       setCode("");
       setStep("code");
@@ -52,15 +68,19 @@ export function Login({ lang, onDone, title }: { lang: string; onDone: (me: Me) 
 
   const verify = () =>
     run(async () => {
-      const { user } = await api<{ user: Me }>("auth/otp/verify", { body: { email: email.trim(), code } });
-      if (user.name) return finish(user);
+      const { user, isNew } = await api<{ user: Me; isNew: boolean }>("auth/otp/verify", { body: { email: email.trim(), code } });
+      if (!isNew) return finish(user);
+      // Logged in, named from the email address: let them confirm or change the name.
+      await syncHeaderUser(user);
       setUser(user);
+      setName(user.name ?? "");
       setStep("name");
     });
 
   const saveName = () =>
     run(async () => {
-      const { user: updated } = await api<{ user: Me }>("me", { method: "PATCH", body: { name } });
+      if (name.trim() === user!.name) return finish(user!);
+      const { user: updated } = await api<{ user: Me }>("me", { method: "PATCH", body: { name: name.trim() } });
       await finish({ ...user!, ...updated });
     });
 
@@ -122,9 +142,8 @@ export function Login({ lang, onDone, title }: { lang: string; onDone: (me: Me) 
               className="dd-input dd-otp"
               inputMode="numeric"
               autoComplete="one-time-code"
-              maxLength={6}
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
               autoFocus
               required
             />

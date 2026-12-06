@@ -468,3 +468,69 @@ html body main section:has(.md\:w-md.rounded-2xl.overflow-clip) {
 html body header nav.type-link > div.relative {
   display: none !important;
 }
+
+/* ---------------------------------------------------------------- login popup
+   (divydarshan.js: email login in place of the old phone-number modal) */
+html.ddm-lock, html.ddm-lock body { overflow: hidden; }
+.ddm {
+  position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center;
+  padding: 24px 16px; background: rgb(15 12 30 / .55); overflow-y: auto; animation: ddm-in .18s ease-out;
+  font-family: "Mukta", system-ui, sans-serif; color: var(--dd-ink);
+}
+@keyframes ddm-in { from { opacity: 0; } to { opacity: 1; } }
+.ddm-box {
+  position: relative; display: grid; grid-template-columns: 1fr 1.15fr; width: 100%; max-width: 860px;
+  min-height: 440px; background: #fff; border-radius: 22px; box-shadow: 0 24px 70px rgb(0 0 0 / .3);
+}
+.ddm-close {
+  position: absolute; top: -18px; right: -18px; width: 38px; height: 38px; border-radius: 50%;
+  border: 2px solid #fff; background: var(--dd-indigo); color: #fff; font-size: 24px; line-height: 1;
+  cursor: pointer; display: grid; place-items: center; box-shadow: 0 4px 14px rgb(0 0 0 / .25);
+}
+.ddm-side {
+  border-radius: 22px 0 0 22px; padding: 34px 30px; color: #fff; overflow: hidden; position: relative;
+  background:
+    radial-gradient(120% 80% at 100% 100%, rgb(236 197 106 / .35), transparent 60%),
+    linear-gradient(150deg, var(--dd-indigo-mid) 0%, var(--dd-sindoor-deep) 62%, var(--dd-sindoor) 100%);
+}
+.ddm-logo { height: 46px; width: auto; display: block; margin-bottom: 26px; }
+.ddm-side h2 { font-family: var(--dd-font-heading); font-size: 1.55rem; line-height: 1.3; margin: 0 0 10px; color: #fff; }
+.ddm-side p { margin: 0 0 22px; opacity: .92; line-height: 1.5; }
+.ddm-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ddm-side li {
+  background: rgb(255 255 255 / .13); border: 1px solid rgb(255 255 255 / .22); border-radius: 12px;
+  padding: 10px 14px 10px 36px; position: relative; font-weight: 500;
+}
+.ddm-side li::before { content: "✓"; position: absolute; left: 14px; color: var(--dd-gold-light); font-weight: 700; }
+.ddm-main { display: flex; flex-direction: column; padding: 34px 34px 22px; }
+.ddm-form { flex: 1; display: flex; align-items: center; }
+.ddm-form form { width: 100%; display: grid; gap: 12px; }
+.ddm-title { font-family: var(--dd-font-heading); font-size: 1.35rem; margin: 0; color: var(--dd-ink); }
+.ddm-muted { margin: -6px 0 4px; color: #7a6656; font-size: .95rem; }
+.ddm-small { font-size: .85rem; margin: 0; }
+.ddm-input {
+  width: 100%; box-sizing: border-box; padding: 13px 14px; font: inherit; font-size: 1rem; color: var(--dd-ink);
+  border: 1px solid #e3d6c6; border-radius: 10px; background: #fff; outline: none;
+}
+.ddm-input:focus { border-color: var(--dd-sindoor); box-shadow: 0 0 0 3px rgb(224 85 43 / .15); }
+.ddm-otp { letter-spacing: .5em; font-size: 1.35rem; text-align: center; font-weight: 600; }
+.ddm-btn {
+  width: 100%; padding: 13px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 600;
+  font-size: 1.02rem; color: #fff; background: linear-gradient(90deg, var(--dd-sindoor), var(--dd-sindoor-deep));
+}
+.ddm-btn:disabled { opacity: .55; cursor: default; }
+.ddm-link { border: 0; background: none; padding: 0; font: inherit; color: var(--dd-sindoor-deep); text-decoration: underline; cursor: pointer; }
+.ddm-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fff1de; font-size: .92rem; }
+.ddm-error { margin: 0; color: #b3261e; font-size: .93rem; }
+.ddm-legal { margin: 18px 0 0; text-align: center; font-size: .8rem; color: #7a6656; }
+.ddm-legal a { color: var(--dd-ink); text-decoration: underline; }
+@media (max-width: 700px) {
+  .ddm { align-items: flex-end; padding: 0; }
+  .ddm-box { grid-template-columns: 1fr; min-height: 0; border-radius: 22px 22px 0 0; max-height: 92vh; overflow-y: auto; }
+  .ddm-close { top: 12px; right: 12px; z-index: 1; }
+  .ddm-side { border-radius: 22px 22px 0 0; padding: 22px 20px 18px; }
+  .ddm-logo { height: 36px; margin-bottom: 12px; }
+  .ddm-side h2 { font-size: 1.2rem; margin: 0; }
+  .ddm-side p, .ddm-side ul { display: none; }
+  .ddm-main { padding: 22px 20px 18px; }
+}

@@ -856,7 +856,9 @@ function LoginStep({ lang, t, onDone }: { lang: string; t: Text; onDone: (me: Me
 
   const send = () =>
     run(async () => {
-      const res = await api<{ devCode?: string }>("auth/otp/send", { body: { email: email.trim() } });
+      const res = await api<{ devCode?: string }>("auth/otp/send", {
+        body: { email: email.trim(), lang, next: location.pathname + location.search },
+      });
       setDevCode(res.devCode ?? null);
       setCode("");
       setSent(true);
@@ -865,8 +867,7 @@ function LoginStep({ lang, t, onDone }: { lang: string; t: Text; onDone: (me: Me
 
   const verify = () =>
     run(async () => {
-      let { user } = await api<{ user: Me }>("auth/otp/verify", { body: { email: email.trim(), code, name: name.trim() } });
-      if (!user.name) user = (await api<{ user: Me }>("me", { method: "PATCH", body: { name: name.trim() } })).user;
+      const { user } = await api<{ user: Me }>("auth/otp/verify", { body: { email: email.trim(), code, name: name.trim() } });
       await syncHeaderUser(user);
       window.dispatchEvent(new Event("dd-login"));
       onDone(user);
@@ -928,9 +929,8 @@ function LoginStep({ lang, t, onDone }: { lang: string; t: Text; onDone: (me: Me
               className="dd-input dd-otp"
               inputMode="numeric"
               autoComplete="one-time-code"
-              maxLength={6}
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
               aria-label={t.code}
               autoFocus
             />

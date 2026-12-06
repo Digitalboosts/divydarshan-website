@@ -80,6 +80,7 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/api/b/**": ["./data/catalog/**"],
     "/puja/registration/*": ["./data/catalog/booking.json"],
+    "/api/v1/auth/otp/send": ["./lib/email-assets/**"],
   },
 };
 

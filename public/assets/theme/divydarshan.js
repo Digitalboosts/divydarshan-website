@@ -1,6 +1,6 @@
 // Divy Darshan theme script (loaded on every page by app/[[...slug]]/route.js).
 // 1. Hero "tilted moving wall". 2. Puja and Bhet only (hide switched-off sections).
-// Last: login is by email on /user/login, so the old phone-number login modal is replaced.
+// Last: login popup by email, in place of the old phone-number login modal.
 
 // Hero "tilted moving wall": adds a third column of photos next to the site's two.
 // The site only puts a photo into a frame once the frame comes into view, so the
@@ -428,26 +428,442 @@
   else window.addEventListener("load", start);
 })();
 
-// Login: the old pages' login modal asks for a phone number (and shows the old brand).
-// Login is by email on /user/login now, so the header's Login button goes there, and if
-// the old modal opens any other way it is hidden and replaced by that page, coming back
-// to this page afterwards.
+// Login: a popup like the old pages' login modal, but by email (the old one asked for a
+// phone number and showed the old brand). The header's Login button opens it; if the old
+// modal opens any other way it is closed and this one opens instead. Steps: email → 6-digit
+// code (emailed) → first login only: confirm the name (the server already named the account
+// from the email address, so closing the popup there still leaves the user logged in). It uses /api/v1/auth/otp/*, which sets the
+// session cookie, then writes the user into the old pages' store (localStorage
+// "utsav_data", as app/(account)/_lib/client.ts does) and reloads, so the header shows them.
 (function () {
-  var LANGS = /^\/(hi|bn|gu|kn|ml|mr|ta|te)(?=\/|$)/;
-  var leaving = false;
+  var LANG = (location.pathname.match(/^\/(hi|bn|gu|kn|ml|mr|ta|te)(?=\/|$)/) || [])[1] || "en";
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var EN = {
+    sideTitle: "Start your spiritual journey with us.",
+    sideText: "Book pujas at famous temples in your name and gotra, and offer bhet & seva from home.",
+    points: ["Puja video on WhatsApp", "Prasad delivered to your home", "Safe & secure payments"],
+    emailTitle: "Enter your email",
+    emailNote: "We will email you a 6-digit login code",
+    emailPh: "Enter your email",
+    getOtp: "Get OTP",
+    codeTitle: "Enter the 6-digit code",
+    sentTo: "Code sent to",
+    change: "Change",
+    spam: "Not in your inbox? Check the Spam / Promotions folder.",
+    verify: "Verify",
+    resend: "Resend code",
+    resendIn: "Resend in",
+    nameTitle: "Confirm your name",
+    nameNote: "Your puja will be done in this name. Change it if needed.",
+    wait: "Please wait…",
+    namePh: "Enter your name",
+    save: "Continue",
+    testCode: "Test code (development)",
+    badEmail: "Enter a valid email address.",
+    failed: "Something went wrong. Please try again.",
+    agree: "By signing in you agree to Divy Darshan's",
+    terms: "T&C",
+    and: "and",
+    privacy: "Privacy Policy",
+    refund: "Refund Policy",
+    close: "Close",
+  };
+  var HI = {
+    sideTitle: "हमारे साथ अपनी आध्यात्मिक यात्रा शुरू करें।",
+    sideText: "प्रसिद्ध मंदिरों में अपने नाम और गोत्र से पूजा बुक करें, और घर बैठे भेंट व सेवा अर्पित करें।",
+    points: ["पूजा का वीडियो WhatsApp पर", "प्रसाद आपके घर तक", "सुरक्षित भुगतान"],
+    emailTitle: "अपना ईमेल दर्ज करें",
+    emailNote: "हम आपके ईमेल पर 6 अंकों का लॉगिन कोड भेजेंगे",
+    emailPh: "अपना ईमेल दर्ज करें",
+    getOtp: "OTP पाएँ",
+    codeTitle: "6 अंकों का कोड दर्ज करें",
+    sentTo: "कोड भेजा गया",
+    change: "बदलें",
+    spam: "इनबॉक्स में नहीं दिखा? Spam / Promotions फ़ोल्डर देखें।",
+    verify: "जाँचें",
+    resend: "कोड दोबारा भेजें",
+    resendIn: "दोबारा भेजें",
+    nameTitle: "अपने नाम की पुष्टि करें",
+    nameNote: "आपकी पूजा इसी नाम से होगी। ज़रूरत हो तो बदल लें।",
+    wait: "कृपया रुकें…",
+    namePh: "अपना नाम दर्ज करें",
+    save: "आगे बढ़ें",
+    testCode: "टेस्ट कोड (डेवलपमेंट)",
+    badEmail: "सही ईमेल पता दर्ज करें।",
+    failed: "कुछ गड़बड़ हुई। कृपया फिर से कोशिश करें।",
+    agree: "लॉगिन करके आप दिव्य दर्शन की",
+    terms: "नियम व शर्तें",
+    and: "और",
+    privacy: "गोपनीयता नीति",
+    refund: "रिफंड नीति",
+    close: "बंद करें",
+  };
+  var t = LANG === "hi" ? HI : EN;
+  var path = function (p) {
+    return LANG === "en" ? p : "/" + LANG + p;
+  };
 
-  function goToLogin() {
-    if (leaving) return;
-    leaving = true;
-    var m = location.pathname.match(LANGS);
-    var url = "/user/login?next=" + encodeURIComponent(location.pathname + location.search);
-    if (m) url += "&lang=" + m[1];
-    location.assign(url);
+  // ------------------------------------------------------------ API
+  function api(p, body, method) {
+    return fetch("/api/v1/" + p, {
+      method: method || "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      credentials: "same-origin",
+      cache: "no-store",
+    }).then(function (res) {
+      return res
+        .json()
+        .catch(function () {
+          return {};
+        })
+        .then(function (data) {
+          if (res.ok) return data;
+          var e = data && data.error;
+          throw new Error((e && ((e.details && e.details[0] && e.details[0].message) || e.message)) || t.failed);
+        });
+    });
   }
 
-  function isLoginButton(el) {
-    var b = el && el.closest && el.closest("button");
-    if (!b || !b.closest("header, [role=dialog], .fixed")) return false;
+  // The old pages' store: zustand "utsav_data", AES-GCM with a SHA-256 key of a fixed string,
+  // saved as "v2:" + base64(iv + ciphertext).
+  var STORE = "utsav_data";
+  function storeKey() {
+    return crypto.subtle
+      .digest("SHA-256", new TextEncoder().encode("AIzaSyAxUwyrofmYdruofmjegrBVtJW-swUhCJ8"))
+      .then(function (hash) {
+        return crypto.subtle.importKey("raw", hash, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+      });
+  }
+  function saveUser(me) {
+    if (!window.crypto || !crypto.subtle) return Promise.resolve();
+    return storeKey()
+      .then(function (key) {
+        var raw = localStorage.getItem(STORE);
+        var read =
+          raw && raw.indexOf("v2:") === 0
+            ? (function () {
+                var bytes = Uint8Array.from(atob(raw.slice(3)), function (c) {
+                  return c.charCodeAt(0);
+                });
+                return crypto.subtle
+                  .decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, key, bytes.slice(12))
+                  .then(function (plain) {
+                    var parsed = JSON.parse(new TextDecoder().decode(plain));
+                    return parsed && typeof parsed.state === "object" ? parsed : null;
+                  })
+                  .catch(function () {
+                    return null;
+                  });
+              })()
+            : Promise.resolve(null);
+        return read.then(function (store) {
+          store = store || { state: {}, version: 2 };
+          var auth = store.state.AuthSlice || {};
+          store.state.AuthSlice = Object.assign({}, auth, {
+            lastPaymentOption: null,
+            user: {
+              name: me.name,
+              uid: me.id,
+              authType: "1766",
+              email: me.email,
+              contact: me.phone || me.email,
+              isLoggedIn: true,
+              gotra: me.gotra,
+              offeringName: [],
+              dp: null,
+              alternateContact: null,
+              language: me.language,
+              alias: null,
+              userSavedAddID: null,
+              preferredUPIApp: null,
+            },
+          });
+          store.version = 2;
+          var iv = crypto.getRandomValues(new Uint8Array(12));
+          return crypto.subtle
+            .encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(JSON.stringify(store)))
+            .then(function (cipher) {
+              var all = new Uint8Array(12 + cipher.byteLength);
+              all.set(iv, 0);
+              all.set(new Uint8Array(cipher), 12);
+              var bin = "";
+              for (var i = 0; i < all.length; i++) bin += String.fromCharCode(all[i]);
+              localStorage.setItem(STORE, "v2:" + btoa(bin));
+            });
+        });
+      })
+      .catch(function () {});
+  }
+
+  // ------------------------------------------------------------ popup
+  var root = null;
+  var fresh = function () {
+    return { step: "email", email: "", code: "", devCode: null, wait: 0, busy: false, error: null, user: null };
+  };
+  var state = fresh();
+  var timer = null;
+
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    for (var k in attrs || {}) {
+      if (k === "text") n.textContent = attrs[k];
+      else if (k.indexOf("on") === 0) n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    }
+    (children || []).forEach(function (c) {
+      if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return n;
+  }
+
+  function open() {
+    if (root) return;
+    state = fresh();
+    root = el("div", { class: "ddm", role: "dialog", "aria-modal": "true", "aria-labelledby": "ddm-title" });
+    root.addEventListener("mousedown", function (e) {
+      if (e.target === root) close();
+    });
+    document.addEventListener("keydown", onKey, true);
+    document.documentElement.classList.add("ddm-lock");
+    document.body.appendChild(root);
+    render();
+  }
+
+  function close() {
+    if (!root) return;
+    clearInterval(timer);
+    document.removeEventListener("keydown", onKey, true);
+    document.documentElement.classList.remove("ddm-lock");
+    root.remove();
+    root = null;
+    // Logged in already (closed on the name step): reload so the page shows the user.
+    if (state.user) location.reload();
+  }
+
+  function onKey(e) {
+    if (e.key === "Escape") close();
+  }
+
+  function set(patch) {
+    for (var k in patch) state[k] = patch[k];
+    render();
+  }
+
+  function run(promise) {
+    set({ busy: true, error: null });
+    return promise.then(
+      function () {
+        if (root) set({ busy: false });
+      },
+      function (err) {
+        if (root) set({ busy: false, error: err.message || t.failed });
+      },
+    );
+  }
+
+  function send() {
+    var email = state.email.trim();
+    if (!EMAIL.test(email)) return set({ error: t.badEmail });
+    return run(
+      api("auth/otp/send", { email: email, lang: LANG, next: location.pathname + location.search }).then(function (res) {
+        state.devCode = res.devCode || null;
+        state.code = "";
+        state.step = "code";
+        state.wait = 30;
+        clearInterval(timer);
+        timer = setInterval(function () {
+          state.wait -= 1;
+          if (state.wait <= 0) clearInterval(timer);
+          var r = root && root.querySelector(".ddm-resend");
+          if (r) r.replaceWith(resendLine());
+        }, 1000);
+      }),
+    );
+  }
+
+  function finish(user) {
+    return saveUser(user).then(function () {
+      location.reload();
+      return new Promise(function () {}); // stay busy until the page reloads
+    });
+  }
+
+  function verify(code) {
+    return run(
+      api("auth/otp/verify", { email: state.email.trim(), code: code }).then(function (res) {
+        if (!res.isNew) return finish(res.user);
+        // Logged in, with a name made from the email; let them confirm or change it.
+        state.user = res.user;
+        state.step = "name";
+        return saveUser(res.user);
+      }),
+    );
+  }
+
+  function saveName(name) {
+    if (name === state.user.name) return run(finish(state.user));
+    return run(
+      api("me", { name: name }, "PATCH").then(function (res) {
+        return finish(Object.assign({}, state.user, res.user));
+      }),
+    );
+  }
+
+  function resendLine() {
+    return el(
+      "p",
+      { class: "ddm-muted ddm-resend" },
+      state.wait > 0
+        ? [t.resendIn + " " + state.wait + "s"]
+        : [el("button", { type: "button", class: "ddm-link", onclick: send, text: t.resend })],
+    );
+  }
+
+  function render() {
+    if (!root) return;
+    var focus = null;
+    var form;
+    if (state.step === "email") {
+      var email = el("input", {
+        class: "ddm-input",
+        type: "email",
+        inputmode: "email",
+        autocomplete: "email",
+        maxlength: "254",
+        placeholder: t.emailPh,
+        "aria-label": t.emailPh,
+      });
+      email.value = state.email;
+      email.addEventListener("input", function () {
+        state.email = email.value;
+        btn.disabled = state.busy || !EMAIL.test(email.value.trim());
+      });
+      var btn = el("button", { class: "ddm-btn", text: state.busy ? t.wait : t.getOtp });
+      btn.disabled = state.busy || !EMAIL.test(state.email.trim());
+      form = el("form", {}, [
+        el("h3", { id: "ddm-title", class: "ddm-title", text: t.emailTitle }),
+        el("p", { class: "ddm-muted", text: t.emailNote }),
+        email,
+        btn,
+      ]);
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!state.busy) send();
+      });
+      focus = email;
+    } else if (state.step === "code") {
+      // No maxlength: a pasted code may come with spaces or text around it ("470584 is your…");
+      // only its digits are kept.
+      var code = el("input", {
+        class: "ddm-input ddm-otp",
+        inputmode: "numeric",
+        autocomplete: "one-time-code",
+        "aria-label": t.codeTitle,
+      });
+      code.value = state.code;
+      var vbtn = el("button", { class: "ddm-btn", text: state.busy ? t.wait : t.verify });
+      vbtn.disabled = state.code.length !== 6;
+      code.addEventListener("input", function () {
+        var digits = code.value.replace(/\D/g, "").slice(0, 6);
+        code.value = digits;
+        state.code = digits;
+        vbtn.disabled = state.busy || digits.length !== 6;
+        if (digits.length === 6 && !state.busy) verify(digits);
+      });
+      form = el("form", {}, [
+        el("h3", { id: "ddm-title", class: "ddm-title", text: t.codeTitle }),
+        el("p", { class: "ddm-muted" }, [
+          t.sentTo + " ",
+          el("b", { text: state.email.trim() }),
+          " · ",
+          el("button", {
+            type: "button",
+            class: "ddm-link",
+            text: t.change,
+            onclick: function () {
+              set({ step: "email", error: null, devCode: null });
+            },
+          }),
+        ]),
+        state.devCode ? el("p", { class: "ddm-note" }, [t.testCode + ": ", el("b", { text: state.devCode })]) : null,
+        code,
+        vbtn,
+        resendLine(),
+        el("p", { class: "ddm-muted ddm-small", text: t.spam }),
+      ]);
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!state.busy && code.value.length === 6) verify(code.value);
+      });
+      focus = code;
+    } else {
+      var name = el("input", { class: "ddm-input", autocomplete: "name", maxlength: "80", placeholder: t.namePh, "aria-label": t.namePh });
+      name.value = (state.user && state.user.name) || "";
+      var nbtn = el("button", { class: "ddm-btn", text: state.busy ? t.wait : t.save });
+      nbtn.disabled = !name.value.trim();
+      name.addEventListener("input", function () {
+        nbtn.disabled = state.busy || !name.value.trim();
+      });
+      form = el("form", {}, [
+        el("h3", { id: "ddm-title", class: "ddm-title", text: t.nameTitle }),
+        el("p", { class: "ddm-muted", text: t.nameNote }),
+        name,
+        nbtn,
+      ]);
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!state.busy && name.value.trim()) saveName(name.value.trim());
+      });
+      focus = name;
+    }
+    if (state.busy) form.querySelectorAll("button, input").forEach(function (n) {
+      n.disabled = true;
+    });
+    if (state.error) form.appendChild(el("p", { class: "ddm-error", role: "alert", text: state.error }));
+
+    root.replaceChildren(
+      el("div", { class: "ddm-box" }, [
+        el("button", { type: "button", class: "ddm-close", "aria-label": t.close, onclick: close, text: "×" }),
+        el("aside", { class: "ddm-side" }, [
+          el("img", { src: "/assets/brand/divy-darshan-logo-white.webp", alt: "Divy Darshan", class: "ddm-logo" }),
+          el("h2", { text: t.sideTitle }),
+          el("p", { text: t.sideText }),
+          el(
+            "ul",
+            {},
+            t.points.map(function (x) {
+              return el("li", { text: x });
+            }),
+          ),
+        ]),
+        el("section", { class: "ddm-main" }, [
+          el("div", { class: "ddm-form" }, [form]),
+          el("p", { class: "ddm-legal" }, [
+            t.agree + " ",
+            el("a", { href: path("/terms-of-use"), text: t.terms }),
+            " " + t.and + " ",
+            el("a", { href: path("/privacy-and-cookie-policy"), text: t.privacy }),
+            " | ",
+            el("a", { href: path("/refund-policy"), text: t.refund }),
+          ]),
+        ]),
+      ]),
+    );
+    if (focus && !state.busy) {
+      focus.focus();
+      try {
+        focus.setSelectionRange(focus.value.length, focus.value.length); // caret after a filled-in name
+      } catch (e) {} // email inputs do not allow it
+    }
+  }
+
+  window.ddOpenLogin = open;
+
+  // ------------------------------------------------------------ the old modal
+  function isLoginButton(target) {
+    var b = target && target.closest && target.closest("button");
+    if (!b || (root && root.contains(b)) || !b.closest("header, [role=dialog], .fixed")) return false;
     return /^\s*(login|log in|sign in|लॉगिन|लॉग इन)\s*$/i.test(b.textContent || "");
   }
 
@@ -457,7 +873,7 @@
       if (!isLoginButton(e.target)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      goToLogin();
+      open();
     },
     true,
   );
@@ -470,9 +886,18 @@
 
   function check() {
     var overlay = oldModal();
-    if (!overlay) return;
+    if (!overlay || overlay.getAttribute("data-dd-replaced")) return;
+    overlay.setAttribute("data-dd-replaced", "1");
     overlay.style.visibility = "hidden";
-    goToLogin();
+    // Close it with its own (icon-only) close button, then open the email popup.
+    var buttons = overlay.querySelectorAll("button");
+    for (var i = 0; i < buttons.length; i++) {
+      if (!(buttons[i].textContent || "").trim() && buttons[i].querySelector("svg")) {
+        buttons[i].click();
+        break;
+      }
+    }
+    open();
   }
 
   function start() {

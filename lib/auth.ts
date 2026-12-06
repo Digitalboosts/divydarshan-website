@@ -10,7 +10,7 @@ import { getDb, schema } from "@/db/client";
 import { hmacSha256Hex, randomDigits, randomToken, safeEqual, sha256 } from "./crypto";
 import { env } from "./env";
 import { ApiError, badRequest, forbidden, tooMany, unauthorized } from "./http";
-import { sendOtpEmail } from "./email";
+import { sendOtpEmail, type OtpEmail } from "./email";
 
 const { users, sessions, otpCodes } = schema;
 
@@ -37,7 +37,7 @@ export function normalizeEmail(input: string): string {
   return email;
 }
 
-export async function sendOtp(email: string, ip: string): Promise<{ expiresInSeconds: number; devCode?: string }> {
+export async function sendOtp(email: string, ip: string, mail: Omit<OtpEmail, "name">): Promise<{ expiresInSeconds: number; devCode?: string }> {
   const db = await getDb();
   const now = Date.now();
   const hourAgo = new Date(now - 60 * 60 * 1000);
@@ -69,7 +69,7 @@ export async function sendOtp(email: string, ip: string): Promise<{ expiresInSec
     .returning({ id: otpCodes.id });
   const [known] = await db.select({ name: users.name }).from(users).where(eq(users.email, email)).limit(1);
   try {
-    await sendOtpEmail(email, code, known?.name);
+    await sendOtpEmail(email, code, { ...mail, name: known?.name });
   } catch (err) {
     // Not sent: remove the code so it does not count against the resend limits.
     await db.delete(otpCodes).where(eq(otpCodes.id, inserted!.id));
@@ -83,8 +83,26 @@ export async function sendOtp(email: string, ip: string): Promise<{ expiresInSec
   return { expiresInSeconds: OTP_TTL_MS / 1000, devCode };
 }
 
-/** Checks the code and returns the (possibly new) user. */
-export async function verifyOtp(email: string, code: string, name?: string): Promise<SessionUser> {
+/** A name to start with, from the email address: "avnish.kumar99@x.com" → "Avnish Kumar". */
+export function nameFromEmail(email: string): string {
+  const words = email
+    .split("@")[0]!
+    .split(/[^a-zA-Z]+/)
+    .filter(Boolean)
+    .map((w) => w[0]!.toUpperCase() + w.slice(1).toLowerCase());
+  return words.join(" ").slice(0, 80) || "Devotee";
+}
+
+/**
+ * Checks the code and returns the user. A new account (or one without a name) gets the
+ * name given, else one made from the email address; `isNew` tells the client to let the
+ * user confirm or change it.
+ */
+export async function verifyOtp(
+  email: string,
+  code: string,
+  name?: string,
+): Promise<{ user: SessionUser; isNew: boolean }> {
   const db = await getDb();
   const [otp] = await db
     .select()
@@ -115,18 +133,18 @@ export async function verifyOtp(email: string, code: string, name?: string): Pro
   const [existing] = await db.select().from(users).where(eq(users.email, email)).limit(1);
   if (existing) {
     const patch: Partial<typeof users.$inferInsert> = {};
-    if (!existing.name && name) patch.name = name;
+    if (!existing.name) patch.name = name || nameFromEmail(email);
     if (isAdmin && existing.role !== "admin") patch.role = "admin";
-    if (Object.keys(patch).length === 0) return existing;
+    if (Object.keys(patch).length === 0) return { user: existing, isNew: false };
     const [updated] = await db.update(users).set(patch).where(eq(users.id, existing.id)).returning();
-    return updated!;
+    return { user: updated!, isNew: !existing.name };
   }
   const [created] = await db
     .insert(users)
-    .values({ email, name: name ?? null, role: isAdmin ? "admin" : "user" })
+    .values({ email, name: name || nameFromEmail(email), role: isAdmin ? "admin" : "user" })
     .onConflictDoUpdate({ target: users.email, set: { updatedAt: new Date() } })
     .returning();
-  return created!;
+  return { user: created!, isNew: true };
 }
 
 export async function createSession(userId: string, req: NextRequest): Promise<{ token: string; expiresAt: Date }> {
