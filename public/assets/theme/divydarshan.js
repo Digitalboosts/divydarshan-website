@@ -293,6 +293,75 @@
     });
   }
 
+  // Home page: "From the temple to your home", in place of the old site's "How to book" section
+  // with its video (that section is hidden by divydarshan.css, section 21).
+  var JOURNEY_TEXT = {
+    en: { eyebrow: "From the temple to your home", title: ["Your puja, ", "every step", " of the way"], lead: "Book from home. The pandit performs the puja at the temple in your name, and you watch it, receive the prasad and share the blessings.", steps: [["Choose your puja", "Pick the temple, the puja and the date that suit you."], ["Sankalp in your name", "At the temple, the pandit takes the sankalp with your name and gotra."], ["Watch your puja", "Get the photos and video of your puja on WhatsApp."], ["Prasad at your door", "The puja's prasad is delivered to your home."]], book: "Book a Puja" },
+    hi: { eyebrow: "मंदिर से आपके घर तक", title: ["आपकी पूजा, ", "हर कदम", " पर आपके साथ"], lead: "घर बैठे बुक करें। पंडित जी मंदिर में आपके नाम से पूजा करते हैं, और आप उसे देखते हैं, प्रसाद पाते हैं और आशीर्वाद परिवार के साथ बाँटते हैं।", steps: [["पूजा चुनें", "अपनी पसंद का मंदिर, पूजा और तारीख चुनें।"], ["आपके नाम से संकल्प", "मंदिर में पंडित जी आपके नाम और गोत्र से संकल्प लेते हैं।"], ["अपनी पूजा देखें", "पूजा की फ़ोटो और वीडियो WhatsApp पर पाएँ।"], ["प्रसाद आपके घर", "पूजा का प्रसाद आपके घर पहुँचाया जाता है।"]], book: "पूजा बुक करें" },
+    bn: { eyebrow: "মন্দির থেকে আপনার বাড়ি পর্যন্ত", title: ["আপনার পূজা, ", "প্রতিটি ধাপে", " আপনার সঙ্গে"], lead: "ঘরে বসেই বুক করুন। পুরোহিত মন্দিরে আপনার নামে পূজা করেন, আর আপনি তা দেখেন, প্রসাদ পান এবং আশীর্বাদ পরিবারের সঙ্গে ভাগ করে নেন।", steps: [["পূজা বেছে নিন", "আপনার পছন্দের মন্দির, পূজা ও তারিখ বেছে নিন।"], ["আপনার নামে সংকল্প", "মন্দিরে পুরোহিত আপনার নাম ও গোত্রে সংকল্প নেন।"], ["আপনার পূজা দেখুন", "পূজার ছবি ও ভিডিও WhatsApp-এ পান।"], ["প্রসাদ আপনার দোরগোড়ায়", "পূজার প্রসাদ আপনার বাড়িতে পৌঁছে দেওয়া হয়।"]], book: "পূজা বুক করুন" },
+    gu: { eyebrow: "મંદિરથી તમારા ઘર સુધી", title: ["તમારી પૂજા, ", "દરેક પગલે", " તમારી સાથે"], lead: "ઘરે બેઠા બુક કરો. પંડિતજી મંદિરમાં તમારા નામે પૂજા કરે છે, અને તમે તે જુઓ છો, પ્રસાદ મેળવો છો અને આશીર્વાદ પરિવાર સાથે વહેંચો છો.", steps: [["પૂજા પસંદ કરો", "તમારી પસંદગીનું મંદિર, પૂજા અને તારીખ પસંદ કરો."], ["તમારા નામે સંકલ્પ", "મંદિરમાં પંડિતજી તમારા નામ અને ગોત્રથી સંકલ્પ લે છે."], ["તમારી પૂજા જુઓ", "પૂજાના ફોટા અને વિડિયો WhatsApp પર મેળવો."], ["પ્રસાદ તમારા ઘરે", "પૂજાનો પ્રસાદ તમારા ઘરે પહોંચાડવામાં આવે છે."]], book: "પૂજા બુક કરો" },
+    kn: { eyebrow: "ದೇವಾಲಯದಿಂದ ನಿಮ್ಮ ಮನೆಯವರೆಗೆ", title: ["ನಿಮ್ಮ ಪೂಜೆ, ", "ಪ್ರತಿ ಹೆಜ್ಜೆಯಲ್ಲೂ", " ನಿಮ್ಮೊಂದಿಗೆ"], lead: "ಮನೆಯಿಂದಲೇ ಬುಕ್ ಮಾಡಿ. ಪಂಡಿತರು ದೇವಾಲಯದಲ್ಲಿ ನಿಮ್ಮ ಹೆಸರಿನಲ್ಲಿ ಪೂಜೆ ಮಾಡುತ್ತಾರೆ; ನೀವು ಅದನ್ನು ನೋಡುತ್ತೀರಿ, ಪ್ರಸಾದ ಪಡೆಯುತ್ತೀರಿ ಮತ್ತು ಆಶೀರ್ವಾದವನ್ನು ಕುಟುಂಬದೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳುತ್ತೀರಿ.", steps: [["ಪೂಜೆ ಆಯ್ಕೆಮಾಡಿ", "ನಿಮಗೆ ಇಷ್ಟವಾದ ದೇವಾಲಯ, ಪೂಜೆ ಮತ್ತು ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ."], ["ನಿಮ್ಮ ಹೆಸರಿನಲ್ಲಿ ಸಂಕಲ್ಪ", "ದೇವಾಲಯದಲ್ಲಿ ಪಂಡಿತರು ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಗೋತ್ರದೊಂದಿಗೆ ಸಂಕಲ್ಪ ಮಾಡುತ್ತಾರೆ."], ["ನಿಮ್ಮ ಪೂಜೆ ನೋಡಿ", "ಪೂಜೆಯ ಫೋಟೋ ಮತ್ತು ವೀಡಿಯೊ WhatsApp ನಲ್ಲಿ ಪಡೆಯಿರಿ."], ["ನಿಮ್ಮ ಮನೆಗೆ ಪ್ರಸಾದ", "ಪೂಜೆಯ ಪ್ರಸಾದವನ್ನು ನಿಮ್ಮ ಮನೆಗೆ ತಲುಪಿಸಲಾಗುತ್ತದೆ."]], book: "ಪೂಜೆ ಬುಕ್ ಮಾಡಿ" },
+    ml: { eyebrow: "ക്ഷേത്രത്തിൽ നിന്ന് നിങ്ങളുടെ വീട്ടിലേക്ക്", title: ["നിങ്ങളുടെ പൂജ, ", "ഓരോ ഘട്ടത്തിലും", " നിങ്ങളോടൊപ്പം"], lead: "വീട്ടിലിരുന്ന് ബുക്ക് ചെയ്യൂ. പൂജാരി ക്ഷേത്രത്തിൽ നിങ്ങളുടെ പേരിൽ പൂജ നടത്തുന്നു; നിങ്ങൾ അത് കാണുന്നു, പ്രസാദം സ്വീകരിക്കുന്നു, അനുഗ്രഹം കുടുംബത്തോടൊപ്പം പങ്കിടുന്നു.", steps: [["പൂജ തിരഞ്ഞെടുക്കൂ", "ഇഷ്ടമുള്ള ക്ഷേത്രവും പൂജയും തീയതിയും തിരഞ്ഞെടുക്കൂ."], ["നിങ്ങളുടെ പേരിൽ സങ്കൽപം", "ക്ഷേത്രത്തിൽ പൂജാരി നിങ്ങളുടെ പേരും ഗോത്രവും ചൊല്ലി സങ്കൽപം എടുക്കുന്നു."], ["നിങ്ങളുടെ പൂജ കാണൂ", "പൂജയുടെ ഫോട്ടോകളും വീഡിയോയും WhatsApp-ൽ ലഭിക്കും."], ["പ്രസാദം നിങ്ങളുടെ വീട്ടിൽ", "പൂജയുടെ പ്രസാദം നിങ്ങളുടെ വീട്ടിൽ എത്തിക്കുന്നു."]], book: "പൂജ ബുക്ക് ചെയ്യൂ" },
+    mr: { eyebrow: "मंदिरापासून तुमच्या घरापर्यंत", title: ["तुमची पूजा, ", "प्रत्येक टप्प्यावर", " तुमच्यासोबत"], lead: "घरबसल्या बुक करा. पंडितजी मंदिरात तुमच्या नावाने पूजा करतात; तुम्ही ती पाहता, प्रसाद मिळवता आणि आशीर्वाद कुटुंबासोबत वाटता.", steps: [["पूजा निवडा", "तुमच्या आवडीचे मंदिर, पूजा आणि तारीख निवडा."], ["तुमच्या नावाने संकल्प", "मंदिरात पंडितजी तुमचे नाव आणि गोत्र घेऊन संकल्प करतात."], ["तुमची पूजा पाहा", "पूजेचे फोटो आणि व्हिडिओ WhatsApp वर मिळवा."], ["प्रसाद तुमच्या घरी", "पूजेचा प्रसाद तुमच्या घरी पोहोचवला जातो."]], book: "पूजा बुक करा" },
+    ta: { eyebrow: "கோவிலிலிருந்து உங்கள் வீடு வரை", title: ["உங்கள் பூஜை, ", "ஒவ்வொரு படியிலும்", " உங்களுடன்"], lead: "வீட்டிலிருந்தே முன்பதிவு செய்யுங்கள். அர்ச்சகர் கோவிலில் உங்கள் பெயரில் பூஜை செய்கிறார்; நீங்கள் அதைப் பார்க்கலாம், பிரசாதம் பெறலாம், ஆசீர்வாதத்தை குடும்பத்துடன் பகிரலாம்.", steps: [["பூஜையைத் தேர்ந்தெடுங்கள்", "உங்களுக்குப் பிடித்த கோவில், பூஜை மற்றும் தேதியைத் தேர்ந்தெடுங்கள்."], ["உங்கள் பெயரில் சங்கல்பம்", "கோவிலில் அர்ச்சகர் உங்கள் பெயர் மற்றும் கோத்திரத்துடன் சங்கல்பம் செய்கிறார்."], ["உங்கள் பூஜையைப் பாருங்கள்", "பூஜையின் புகைப்படங்கள் மற்றும் வீடியோவை WhatsApp-இல் பெறுங்கள்."], ["பிரசாதம் உங்கள் வீட்டுக்கு", "பூஜையின் பிரசாதம் உங்கள் வீட்டுக்கே அனுப்பப்படுகிறது."]], book: "பூஜை முன்பதிவு" },
+    te: { eyebrow: "ఆలయం నుండి మీ ఇంటి వరకు", title: ["మీ పూజ, ", "ప్రతి అడుగులో", " మీతో"], lead: "ఇంటి నుండే బుక్ చేయండి. పండితులు ఆలయంలో మీ పేరు మీద పూజ చేస్తారు; మీరు దాన్ని చూస్తారు, ప్రసాదం పొందుతారు, ఆశీర్వాదాలను కుటుంబంతో పంచుకుంటారు.", steps: [["పూజను ఎంచుకోండి", "మీకు నచ్చిన ఆలయం, పూజ మరియు తేదీని ఎంచుకోండి."], ["మీ పేరు మీద సంకల్పం", "ఆలయంలో పండితులు మీ పేరు మరియు గోత్రంతో సంకల్పం చేస్తారు."], ["మీ పూజను చూడండి", "పూజ ఫోటోలు మరియు వీడియోను WhatsApp లో పొందండి."], ["ప్రసాదం మీ ఇంటికి", "పూజ ప్రసాదం మీ ఇంటికే పంపబడుతుంది."]], book: "పూజ బుక్ చేయండి" },
+  };
+  // One photo and one small icon per step (replace the photos with your own any time).
+  var JOURNEY_PICS = [
+    ["/assets/home/marquee/8img.webp", "🛕"],
+    ["/assets/home/marquee/3img.webp", "🔥"],
+    ["/assets/home/marquee/5img.webp", "▶"],
+    ["/assets/home/marquee/9img.webp", "🎁"],
+  ];
+
+  function journeySection() {
+    if (location.pathname !== home && location.pathname !== home + "/") return;
+    var main = document.querySelector("main");
+    if (!main || main.querySelector("[data-dd-journey]")) return;
+    var old = main.querySelector("section.from-pink_600.to-orange_600:has(.aspect-video)");
+    if (!old) return;
+    var J = JOURNEY_TEXT[lang];
+    var box = document.createElement("section");
+    box.className = "ddj";
+    box.setAttribute("data-dd-journey", "");
+    box.setAttribute("aria-labelledby", "ddj-title");
+    box.innerHTML =
+      '<span class="ddj-mandala" aria-hidden="true"></span>' +
+      '<div class="ddj-in">' +
+      '<div class="ddj-head">' +
+      '<span class="ddj-eyebrow">🪔 ' + esc(J.eyebrow) + "</span>" +
+      '<h2 id="ddj-title">' + esc(J.title[0]) + "<em>" + esc(J.title[1]) + "</em>" + esc(J.title[2]) + "</h2>" +
+      '<p class="ddj-lead">' + esc(J.lead) + "</p>" +
+      "</div>" +
+      '<ol class="ddj-steps">' +
+      J.steps.map(function (step, i) {
+        return (
+          '<li class="ddj-step" style="--i:' + i + '">' +
+          '<div class="ddj-pic"><img src="' + JOURNEY_PICS[i][0] + '" alt="" loading="lazy">' +
+          '<span class="ddj-num">' + (i + 1) + "</span>" +
+          '<span class="ddj-icon" aria-hidden="true">' + JOURNEY_PICS[i][1] + "</span></div>" +
+          "<h3>" + esc(step[0]) + "</h3><p>" + esc(step[1]) + "</p></li>"
+        );
+      }).join("") +
+      "</ol>" +
+      '<div class="ddj-actions">' +
+      '<a class="ddj-book" href="' + (m ? home : "") + '/puja">' + esc(J.book) + " →</a>" +
+      '<a class="ddj-wa" href="' + DARSHAN + '">' + WA_ICON + "<span>" + esc(D.navFull) + "</span></a>" +
+      "</div>" +
+      "</div>";
+    old.parentElement.insertBefore(box, old);
+    // The steps come in one by one when the section scrolls into view.
+    if ("IntersectionObserver" in window) {
+      var seen = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) {
+          box.classList.add("ddj-on");
+          seen.disconnect();
+        }
+      }, { threshold: 0.15 });
+      seen.observe(box);
+    } else box.classList.add("ddj-on");
+  }
+
   function darshanSection() {
     if (location.pathname !== home && location.pathname !== home + "/") return;
     var main = document.querySelector("main");
@@ -347,6 +416,7 @@
     drawerExplore();
     helpButton();
     darshanSection();
+    journeySection();
   }
 
   var queued = false;
