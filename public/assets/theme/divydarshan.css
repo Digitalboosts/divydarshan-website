@@ -338,3 +338,133 @@ html body .h-\[560px\].lg\:block img {
 html body .hidden.items-center.gap-4.md\:flex:has(> img[alt="Startup India"]) {
   display: none;
 }
+
+/* ---------- 14. Puja and Bhet only: hide Siddha Store, Panchang, Rashifal, Gyan, Blogs, Festivals ----------
+ * Those sections are switched off for launch (their pages redirect to the home page, see
+ * next.config.mjs). Links to them are hidden everywhere; the footer groups and the
+ * "Dharmik Yatra" guide that only point to them are hidden too. Sections whose only links
+ * go there (e.g. "Trending topics") are hidden by divydarshan.js. */
+html body :is(
+  a[href^="/siddha-store"],
+  a[href^="/panchang"],
+  a[href^="/rashifal"],
+  a[href^="/gyan"],
+  a[href^="/blog"],
+  a[href^="/festivals"],
+  a[href^="/hi/siddha-store"],
+  a[href^="/hi/panchang"],
+  a[href^="/hi/rashifal"],
+  a[href^="/hi/gyan"],
+  a[href^="/hi/blog"],
+  a[href^="/hi/festivals"],
+  a[href^="/bn/siddha-store"],
+  a[href^="/bn/panchang"],
+  a[href^="/bn/rashifal"],
+  a[href^="/bn/gyan"],
+  a[href^="/bn/blog"],
+  a[href^="/bn/festivals"],
+  a[href^="/gu/siddha-store"],
+  a[href^="/gu/panchang"],
+  a[href^="/gu/rashifal"],
+  a[href^="/gu/gyan"],
+  a[href^="/gu/blog"],
+  a[href^="/gu/festivals"],
+  a[href^="/kn/siddha-store"],
+  a[href^="/kn/panchang"],
+  a[href^="/kn/rashifal"],
+  a[href^="/kn/gyan"],
+  a[href^="/kn/blog"],
+  a[href^="/kn/festivals"],
+  a[href^="/ml/siddha-store"],
+  a[href^="/ml/panchang"],
+  a[href^="/ml/rashifal"],
+  a[href^="/ml/gyan"],
+  a[href^="/ml/blog"],
+  a[href^="/ml/festivals"],
+  a[href^="/mr/siddha-store"],
+  a[href^="/mr/panchang"],
+  a[href^="/mr/rashifal"],
+  a[href^="/mr/gyan"],
+  a[href^="/mr/blog"],
+  a[href^="/mr/festivals"],
+  a[href^="/ta/siddha-store"],
+  a[href^="/ta/panchang"],
+  a[href^="/ta/rashifal"],
+  a[href^="/ta/gyan"],
+  a[href^="/ta/blog"],
+  a[href^="/ta/festivals"],
+  a[href^="/te/siddha-store"],
+  a[href^="/te/panchang"],
+  a[href^="/te/rashifal"],
+  a[href^="/te/gyan"],
+  a[href^="/te/blog"],
+  a[href^="/te/festivals"]
+) {
+  display: none !important;
+}
+html body footer div.pb-4:has(:is(
+  a[href^="/siddha-store"],
+  a[href^="/panchang"],
+  a[href^="/rashifal"],
+  a[href^="/gyan"],
+  a[href^="/blog"],
+  a[href^="/festivals"],
+  a[href^="/hi/siddha-store"],
+  a[href^="/hi/panchang"],
+  a[href^="/hi/rashifal"],
+  a[href^="/hi/gyan"],
+  a[href^="/hi/blog"],
+  a[href^="/hi/festivals"],
+  a[href^="/bn/siddha-store"],
+  a[href^="/bn/panchang"],
+  a[href^="/bn/rashifal"],
+  a[href^="/bn/gyan"],
+  a[href^="/bn/blog"],
+  a[href^="/bn/festivals"],
+  a[href^="/gu/siddha-store"],
+  a[href^="/gu/panchang"],
+  a[href^="/gu/rashifal"],
+  a[href^="/gu/gyan"],
+  a[href^="/gu/blog"],
+  a[href^="/gu/festivals"],
+  a[href^="/kn/siddha-store"],
+  a[href^="/kn/panchang"],
+  a[href^="/kn/rashifal"],
+  a[href^="/kn/gyan"],
+  a[href^="/kn/blog"],
+  a[href^="/kn/festivals"],
+  a[href^="/ml/siddha-store"],
+  a[href^="/ml/panchang"],
+  a[href^="/ml/rashifal"],
+  a[href^="/ml/gyan"],
+  a[href^="/ml/blog"],
+  a[href^="/ml/festivals"],
+  a[href^="/mr/siddha-store"],
+  a[href^="/mr/panchang"],
+  a[href^="/mr/rashifal"],
+  a[href^="/mr/gyan"],
+  a[href^="/mr/blog"],
+  a[href^="/mr/festivals"],
+  a[href^="/ta/siddha-store"],
+  a[href^="/ta/panchang"],
+  a[href^="/ta/rashifal"],
+  a[href^="/ta/gyan"],
+  a[href^="/ta/blog"],
+  a[href^="/ta/festivals"],
+  a[href^="/te/siddha-store"],
+  a[href^="/te/panchang"],
+  a[href^="/te/rashifal"],
+  a[href^="/te/gyan"],
+  a[href^="/te/blog"],
+  a[href^="/te/festivals"]
+)) {
+  display: none !important;
+}
+html body main section:has(.md\:w-md.rounded-2xl.overflow-clip) {
+  display: none !important;
+}
+
+/* 15. Header (see divydarshan.js): the Panchang menu is hidden (Panchang is switched off). */
+html body header nav.type-link > div.relative {
+  display: none !important;
+}

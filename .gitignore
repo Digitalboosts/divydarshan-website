@@ -3,3 +3,10 @@ node_modules/
 .vercel/
 .env*.local
 .DS_Store
+.env
+.data/
+next-env.d.ts
+*.tsbuildinfo
+
+# Reference data sheets built from the saved reference pages (not for publishing)
+data/reference/

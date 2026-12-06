@@ -1,0 +1,53 @@
+/* Admin panel (builds on ../account.css). */
+.ad { min-height: 100vh; }
+.ad-top {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 14px;
+  padding: 10px 20px; background: #fff; border-bottom: 1px solid var(--line);
+}
+.ad-top .dd-logo img { height: 34px; }
+.ad-tag { background: var(--indigo); color: #fff; border-radius: 6px; padding: 2px 8px; font-size: .8rem; }
+.ad-user { margin-left: auto; font-size: .92rem; color: var(--muted); }
+.ad-body { display: grid; grid-template-columns: 200px 1fr; min-height: calc(100vh - 56px); }
+.ad-nav { background: var(--indigo); padding: 16px 10px; display: flex; flex-direction: column; gap: 4px; }
+.ad-nav a { color: #d9dbf5; text-decoration: none; padding: 9px 12px; border-radius: 8px; font-weight: 500; }
+.ad-nav a:hover { background: rgb(255 255 255 / .08); }
+.ad-nav a.on { background: var(--sindoor); color: #fff; }
+.ad-main { padding: 22px 26px 60px; min-width: 0; }
+@media (max-width: 760px) {
+  .ad-body { grid-template-columns: 1fr; }
+  .ad-nav { flex-direction: row; overflow-x: auto; padding: 8px; }
+  .ad-nav a { white-space: nowrap; }
+  .ad-main { padding: 16px 12px 60px; }
+  .ad-user { display: none; }
+}
+
+.ad-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.ad-head h1 { font-size: 1.5rem; }
+.ad-head .grow { flex: 1; }
+.ad-crumb { font-size: .9rem; margin-bottom: 6px; display: inline-block; text-decoration: none; }
+
+.ad-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.ad-stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.ad-stat b { display: block; font-size: 1.5rem; font-family: "Laila", serif; }
+.ad-stat span { color: var(--muted); font-size: .88rem; }
+
+.ad-table { width: 100%; border-collapse: collapse; background: #fff; font-size: .93rem; }
+.ad-table th, .ad-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.ad-table th { background: #fbf4ea; font-weight: 600; font-size: .85rem; color: var(--muted); white-space: nowrap; }
+.ad-table tr:hover td { background: #fffcf7; }
+.ad-table .num { text-align: right; white-space: nowrap; }
+.ad-table input.dd-input, .ad-table select.dd-input { padding: 6px 8px; min-width: 70px; }
+.ad-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.ad-wrap .ad-table tr:last-child td { border-bottom: 0; }
+
+.ad-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; align-items: end; }
+.ad-form .full { grid-column: 1 / -1; }
+.ad-check { display: flex; gap: 8px; align-items: center; font-weight: 500; cursor: pointer; }
+.ad-check input { width: 18px; height: 18px; accent-color: var(--sindoor); }
+.ad-ok { color: var(--ok); font-size: .92rem; }
+.ad-pager { display: flex; gap: 10px; align-items: center; justify-content: flex-end; margin-top: 12px; color: var(--muted); }
+.ad-filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.ad-filters .dd-input { width: auto; min-width: 220px; }
+.ad-mono { font-family: ui-monospace, Menlo, monospace; font-size: .82rem; color: var(--muted); word-break: break-all; }
+.ad-section { margin-top: 26px; }
+.ad-section > h2 { margin-bottom: 10px; }

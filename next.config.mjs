@@ -1,9 +1,29 @@
-// Backend for /api/* calls made by the site's JavaScript (same as serve.py did).
-const API_ORIGIN = process.env.API_ORIGIN || "https://utsavapp.in";
+// Content-Security-Policy for the site's pages. Only this site, Google Fonts, the image CDN
+// still used by the reference pages, YouTube embeds and Razorpay Checkout are allowed. This blocks the
+// third-party trackers left in the original pages (Google Tag Manager, Facebook Pixel,
+// PostHog, MoEngage) and any request to another backend.
+const CSP = [
+  "default-src 'self'",
+  // React's development build needs eval() (call stacks in the dev overlay); production does not.
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"} https://checkout.razorpay.com https://www.youtube.com https://s.ytimg.com`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https://utsav-media.gumlet.io https://i.ytimg.com",
+  "media-src 'self' blob: https://utsav-media.gumlet.io",
+  "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com",
+  "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://www.youtube.com https://www.youtube-nocookie.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+
+  // PGlite (local development database) loads its own WebAssembly; keep it out of the bundle.
+  serverExternalPackages: ["@electric-sql/pglite"],
 
   // Same image settings as the original build, so every /_next/image?url=..&w=..&q=..
   // URL in the pages is served by Next.js's own image optimizer.
@@ -24,12 +44,28 @@ const nextConfig = {
           destination: "/rsc-prefetch",
         },
       ],
-      afterFiles: [{ source: "/api/:path*", destination: `${API_ORIGIN}/api/:path*` }],
     };
+  },
+
+  // Puja and Bhet only for launch: Siddha Store, Panchang, Rashifal, Gyan, Blogs and
+  // Festivals (in every language) go to the home page. Temporary, so not cached as permanent.
+  async redirects() {
+    const sections = "siddha-store|panchang|rashifal|gyan|blog|blogs|festivals";
+    return [
+      { source: `/:section(${sections})/:path*`, destination: "/", permanent: false },
+      { source: `/:lang(hi|bn|gu|kn|ml|mr|ta|te)/:section(${sections})/:path*`, destination: "/:lang", permanent: false },
+      // Checkout and account pages are one page in every language: /hi/user/bookings -> /user/bookings?lang=hi.
+      { source: "/:lang(hi|bn|gu|kn|ml|mr|ta|te)/puja/registration/:slug", destination: "/puja/registration/:slug?lang=:lang", permanent: false },
+      { source: "/:lang(hi|bn|gu|kn|ml|mr|ta|te)/user/:path*", destination: "/user/:path*?lang=:lang", permanent: false },
+    ];
   },
 
   async headers() {
     return [
+      {
+        source: "/:path((?!api/|_next/|_site/|assets/).*)",
+        headers: [{ key: "Content-Security-Policy", value: CSP }],
+      },
       {
         // The original build's hashed JS/CSS/fonts never change.
         source: "/_site/static/immutable/:path*",
@@ -40,6 +76,11 @@ const nextConfig = {
 
   // Pages are prerendered at build time; keep the raw HTML out of server bundles.
   outputFileTracingExcludes: { "*": ["./site/**/*"] },
+  // The puja and bhet catalog read by the listing API (lib/listing.ts).
+  outputFileTracingIncludes: {
+    "/api/b/**": ["./data/catalog/**"],
+    "/puja/registration/*": ["./data/catalog/booking.json"],
+  },
 };
 
 export default nextConfig;
