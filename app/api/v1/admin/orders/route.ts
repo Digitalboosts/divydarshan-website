@@ -27,13 +27,13 @@ export const GET = route(async (req) => {
   if (q.attention === "true") where.push(isNotNull(orders.needsAttention));
   if (q.q) {
     const p = likePattern(q.q);
-    where.push(or(ilike(orders.orderNumber, p), ilike(orders.contactPhone, p), ilike(users.name, p))!);
+    where.push(or(ilike(orders.orderNumber, p), ilike(orders.contactPhone, p), ilike(users.name, p), ilike(users.email, p))!);
   }
   const db = await getDb();
   const cond = where.length ? and(...where) : undefined;
   const [rows, [{ total }]] = await Promise.all([
     db
-      .select({ order: orders, customer: { id: users.id, name: users.name, phone: users.phone } })
+      .select({ order: orders, customer: { id: users.id, name: users.name, email: users.email, phone: users.phone } })
       .from(orders)
       .innerJoin(users, eq(users.id, orders.userId))
       .where(cond)

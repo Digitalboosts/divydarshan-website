@@ -1,5 +1,6 @@
 // Divy Darshan theme script (loaded on every page by app/[[...slug]]/route.js).
 // 1. Hero "tilted moving wall". 2. Puja and Bhet only (hide switched-off sections).
+// Last: login is by email on /user/login, so the old phone-number login modal is replaced.
 
 // Hero "tilted moving wall": adds a third column of photos next to the site's two.
 // The site only puts a photo into a frame once the frame comes into view, so the
@@ -425,4 +426,60 @@
 
   if (document.readyState === "complete") start();
   else window.addEventListener("load", start);
+})();
+
+// Login: the old pages' login modal asks for a phone number (and shows the old brand).
+// Login is by email on /user/login now, so the header's Login button goes there, and if
+// the old modal opens any other way it is hidden and replaced by that page, coming back
+// to this page afterwards.
+(function () {
+  var LANGS = /^\/(hi|bn|gu|kn|ml|mr|ta|te)(?=\/|$)/;
+  var leaving = false;
+
+  function goToLogin() {
+    if (leaving) return;
+    leaving = true;
+    var m = location.pathname.match(LANGS);
+    var url = "/user/login?next=" + encodeURIComponent(location.pathname + location.search);
+    if (m) url += "&lang=" + m[1];
+    location.assign(url);
+  }
+
+  function isLoginButton(el) {
+    var b = el && el.closest && el.closest("button");
+    if (!b || !b.closest("header, [role=dialog], .fixed")) return false;
+    return /^\s*(login|log in|sign in|लॉगिन|लॉग इन)\s*$/i.test(b.textContent || "");
+  }
+
+  document.addEventListener(
+    "click",
+    function (e) {
+      if (!isLoginButton(e.target)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      goToLogin();
+    },
+    true,
+  );
+
+  function oldModal() {
+    var input = document.querySelector('.fixed.inset-0 input[autocomplete="tel-national"]');
+    var overlay = input && input.closest(".fixed.inset-0");
+    return overlay && /OTP/i.test(overlay.textContent || "") ? overlay : null;
+  }
+
+  function check() {
+    var overlay = oldModal();
+    if (!overlay) return;
+    overlay.style.visibility = "hidden";
+    goToLogin();
+  }
+
+  function start() {
+    check();
+    new MutationObserver(check).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.body) start();
+  else document.addEventListener("DOMContentLoaded", start);
 })();

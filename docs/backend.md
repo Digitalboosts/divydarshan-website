@@ -17,16 +17,18 @@ The API lives in `app/api/v1/*` (Next.js route handlers). It uses a Postgres dat
    | Variable | Value |
    |---|---|
    | `OTP_SECRET` | a long random string (`openssl rand -hex 32`) |
-   | `SMS_PROVIDER` | `msg91` |
-   | `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID` | from MSG91 (OTP template with `##OTP##`) |
+   | `EMAIL_PROVIDER` | `smtp` |
+   | `SMTP_HOST`, `SMTP_PORT` | `smtp.gmail.com`, `465` (Google Workspace / Gmail) |
+   | `SMTP_USER`, `SMTP_PASS` | the mailbox (e.g. `info@digitalboosts.com`) and its Google App Password |
+   | `EMAIL_FROM` | e.g. `Divy Darshan <info@digitalboosts.com>` |
    | `PAYMENT_PROVIDER` | `razorpay` |
    | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | from the Razorpay dashboard → API keys |
    | `RAZORPAY_WEBHOOK_SECRET` | the secret you set on the webhook (step 4) |
-   | `ADMIN_PHONES` | admin mobile numbers, comma-separated, e.g. `+919812345678` |
+   | `ADMIN_EMAILS` | admin email addresses, comma-separated |
    | `CRON_SECRET` | a random string; Vercel Cron sends it automatically |
    | `SHIPPING_FEE_PAISE`, `FREE_SHIPPING_ABOVE_PAISE` | optional, e.g. `4900` and `49900` |
 
-   In production the app refuses to start a request with `SMS_PROVIDER=console` or `PAYMENT_PROVIDER=mock`.
+   In production the app refuses to start a request with `EMAIL_PROVIDER=console` or `PAYMENT_PROVIDER=mock`.
 3. Create the tables. Run this once, and again after every schema change:
 
    ```bash
@@ -47,9 +49,9 @@ The API lives in `app/api/v1/*` (Next.js route handlers). It uses a Postgres dat
 ```
 DATABASE_URL=pglite:./.data/pglite      # in-process Postgres stored in .data/, no server needed
 OTP_SECRET=anything
-SMS_PROVIDER=console                    # OTP is printed and returned as devCode
+EMAIL_PROVIDER=console                  # OTP is printed and returned as devCode
 PAYMENT_PROVIDER=mock                   # pay with signature "mock_signature"
-ADMIN_PHONES=+919999999999
+ADMIN_EMAILS=admin@example.com
 CRON_SECRET=local-cron-secret
 ```
 
@@ -69,16 +71,16 @@ After changing `db/schema.ts`:
 
 ## 3. Auth
 
-Login is by phone OTP:
+Login is by email OTP (the code is emailed over SMTP):
 
-1. `POST /auth/otp/send {phone}` sends a code.
-   - Limits: one request every 30 s, 5 per hour per phone, 20 per hour per IP.
+1. `POST /auth/otp/send {email}` sends a code.
+   - Limits: one request every 30 s, 5 per hour per email, 20 per hour per IP.
    - The code expires in 5 minutes.
-2. `POST /auth/otp/verify {phone, code}` logs the user in.
+2. `POST /auth/otp/verify {email, code, name?}` logs the user in.
    - It sets the `dd_session` cookie (30 days) and also returns `token`.
    - A code allows at most 5 wrong attempts.
 
-Web clients use the cookie. Mobile apps send `Authorization: Bearer <token>`. Numbers listed in `ADMIN_PHONES` become admins when they log in.
+Web clients use the cookie. Mobile apps send `Authorization: Bearer <token>`. Addresses listed in `ADMIN_EMAILS` become admins when they log in.
 
 ## 4. Endpoints (prefix `/api/v1`)
 

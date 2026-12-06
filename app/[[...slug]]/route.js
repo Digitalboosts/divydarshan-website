@@ -10,7 +10,7 @@ const SITE_DIR = path.join(process.cwd(), "site");
 // Divy Darshan theme: fonts, public/assets/theme/divydarshan.css and divydarshan.js, added at the end of
 // every page's <head> so they load after (and override) the site's own stylesheets.
 // Bump THEME_VERSION after editing either file so browsers fetch the new one.
-const THEME_VERSION = "20";
+const THEME_VERSION = "21";
 const THEME_TAGS = [
   '<link rel="preconnect" href="https://fonts.googleapis.com"/>',
   '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>',

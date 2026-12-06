@@ -2,8 +2,9 @@ import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/db/client";
 import { requireUser } from "@/lib/auth";
-import { json, paged, paginationQuery, readJson, readQuery, route } from "@/lib/http";
+import { badRequest, json, paged, paginationQuery, readJson, readQuery, route } from "@/lib/http";
 import { cartSchema, createOrder } from "@/lib/orders";
+import { normalizeIndianPhone } from "@/lib/phone";
 
 const { orders, orderItems } = schema;
 
@@ -15,14 +16,17 @@ const { orders, orderItems } = schema;
  *     { type: "offering", offeringId, quantity, devotees? },
  *     { type: "product", productId, quantity }
  *   ],
- *   couponCode?, addressId? (needed when something is shipped), notes?
+ *   couponCode?, addressId? (needed when something is shipped), notes?,
+ *   contactPhone (WhatsApp / mobile number for updates; may be left out if the account has one)
  * Returns the order and `payment` ({ provider, providerOrderId, amount, currency, keyId })
  * to open Razorpay Checkout with; `payment` is null when the total is zero.
  */
 export const POST = route(async (req) => {
   const user = await requireUser(req);
   const body = await readJson(req, cartSchema);
-  const { order, payment } = await createOrder(user.id, user.phone, body);
+  const phone = body.contactPhone ? normalizeIndianPhone(body.contactPhone) : user.phone;
+  if (!phone) throw badRequest("Enter your WhatsApp number for puja updates.");
+  const { order, payment } = await createOrder(user.id, phone, body);
   return json({ order, payment }, { status: 201 });
 });
 

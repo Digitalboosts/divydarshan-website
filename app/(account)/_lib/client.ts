@@ -6,7 +6,7 @@
 
 export type Me = {
   id: string;
-  phone: string;
+  phone: string | null;
   name: string | null;
   email: string | null;
   gotra: string | null;
@@ -128,8 +128,8 @@ export async function syncHeaderUser(me: Me | null): Promise<void> {
         name: me.name,
         uid: me.id,
         authType: "1766",
-        email: null,
-        contact: me.phone,
+        email: me.email,
+        contact: me.phone ?? me.email,
         isLoggedIn: true,
         gotra: me.gotra,
         offeringName: [],

@@ -80,9 +80,9 @@ export const wishlistItemType = pgEnum("wishlist_item_type", ["puja", "offering"
 
 export const users = pgTable("users", {
   id: id(),
-  phone: text("phone").notNull().unique(), // E.164, e.g. +919876543210
+  email: text("email").unique(), // login id, stored lowercase
+  phone: text("phone").unique(), // E.164, e.g. +919876543210; optional (login is by email)
   name: text("name"),
-  email: text("email"),
   role: userRole("role").notNull().default("user"),
   language: text("language").notNull().default("en"),
   gotra: text("gotra"),
@@ -111,7 +111,7 @@ export const otpCodes = pgTable(
   "otp_codes",
   {
     id: id(),
-    phone: text("phone").notNull(),
+    email: text("email").notNull(),
     codeHash: text("code_hash").notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     attempts: smallint("attempts").notNull().default(0),
@@ -119,7 +119,7 @@ export const otpCodes = pgTable(
     ip: text("ip"),
     createdAt: createdAt(),
   },
-  (t) => [index("otp_phone_created_idx").on(t.phone, t.createdAt), index("otp_ip_created_idx").on(t.ip, t.createdAt)],
+  (t) => [index("otp_email_created_idx").on(t.email, t.createdAt), index("otp_ip_created_idx").on(t.ip, t.createdAt)],
 );
 
 export const addresses = pgTable(

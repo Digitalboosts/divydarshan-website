@@ -12,7 +12,7 @@ const NAV = [
   { href: "/admin/orders", label: "Orders" },
 ];
 
-/** Admin layout: only for users with the admin role (ADMIN_PHONES). */
+/** Admin layout: only for users with the admin role (ADMIN_EMAILS). */
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [path, setPath] = useState("");
@@ -39,7 +39,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return (
       <main className="dd-main">
         <div className="dd-narrow dd-card dd-empty">
-          <p>This account ({me.phone}) is not an admin.</p>
+          <p>This account ({me.email}) is not an admin.</p>
           <button className="dd-btn ghost small" onClick={() => logout().then(() => setMe(null))}>
             Logout
           </button>
@@ -56,7 +56,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </a>
         <b className="ad-tag">Admin</b>
         <span className="ad-user">
-          {me.name ?? me.phone} ·{" "}
+          {me.name ?? me.email} ·{" "}
           <a href="/" target="_blank" rel="noreferrer">
             View site
           </a>{" "}

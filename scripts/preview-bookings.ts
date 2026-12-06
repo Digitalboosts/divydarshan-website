@@ -7,7 +7,7 @@
 //        a preview date that someone booked is cancelled instead of deleted.
 //
 // Usage (the site must be running; ADMIN_TOKEN is the token from POST /api/v1/auth/otp/verify
-// for a number listed in ADMIN_PHONES):
+// for an email listed in ADMIN_EMAILS):
 //   ADMIN_TOKEN=... npx tsx scripts/preview-bookings.ts on|off
 // With a remote database (e.g. Neon) the undo list is .data/preview-bookings-remote.json:
 // run "off" before going live so customers never see the made-up dates.

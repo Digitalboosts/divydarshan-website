@@ -1,6 +1,6 @@
-// Phone + OTP login and cookie/bearer sessions.
+// Email + OTP login and cookie/bearer sessions.
 //
-// Login: POST /auth/otp/send → SMS with a 6-digit code → POST /auth/otp/verify.
+// Login: POST /auth/otp/send → email with a 6-digit code → POST /auth/otp/verify.
 // The session token is random; only its SHA-256 is stored. Browsers get it as an
 // httpOnly cookie; mobile apps can send it as `Authorization: Bearer <token>`.
 
@@ -9,9 +9,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getDb, schema } from "@/db/client";
 import { hmacSha256Hex, randomDigits, randomToken, safeEqual, sha256 } from "./crypto";
 import { env } from "./env";
-import { badRequest, forbidden, tooMany, unauthorized } from "./http";
-import { isSamePhone } from "./phone";
-import { sendOtpSms } from "./sms";
+import { ApiError, badRequest, forbidden, tooMany, unauthorized } from "./http";
+import { sendOtpEmail } from "./email";
 
 const { users, sessions, otpCodes } = schema;
 
@@ -20,16 +19,25 @@ const SESSION_DAYS = 30;
 const OTP_TTL_MS = 5 * 60 * 1000;
 const OTP_MAX_ATTEMPTS = 5;
 const OTP_RESEND_COOLDOWN_MS = 30 * 1000;
-const OTP_PER_PHONE_PER_HOUR = 5;
+const OTP_PER_EMAIL_PER_HOUR = 5;
 const OTP_PER_IP_PER_HOUR = 20;
 
 export type SessionUser = typeof users.$inferSelect;
 
-function otpHash(phone: string, code: string): string {
-  return hmacSha256Hex(env.otpSecret(), `${phone}:${code}`);
+function otpHash(email: string, code: string): string {
+  return hmacSha256Hex(env.otpSecret(), `${email}:${code}`);
 }
 
-export async function sendOtp(phone: string, ip: string): Promise<{ expiresInSeconds: number; devCode?: string }> {
+/** Lowercases and checks an email address. Throws a 400 for anything that is not one. */
+export function normalizeEmail(input: string): string {
+  const email = input.trim().toLowerCase();
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    throw badRequest("Enter a valid email address.");
+  }
+  return email;
+}
+
+export async function sendOtp(email: string, ip: string): Promise<{ expiresInSeconds: number; devCode?: string }> {
   const db = await getDb();
   const now = Date.now();
   const hourAgo = new Date(now - 60 * 60 * 1000);
@@ -37,17 +45,17 @@ export async function sendOtp(phone: string, ip: string): Promise<{ expiresInSec
   const [latest] = await db
     .select({ createdAt: otpCodes.createdAt })
     .from(otpCodes)
-    .where(eq(otpCodes.phone, phone))
+    .where(eq(otpCodes.email, email))
     .orderBy(desc(otpCodes.createdAt))
     .limit(1);
   if (latest && now - latest.createdAt.getTime() < OTP_RESEND_COOLDOWN_MS) {
     throw tooMany("Please wait 30 seconds before requesting another code.");
   }
-  const [{ value: perPhone }] = await db
+  const [{ value: perEmail }] = await db
     .select({ value: count() })
     .from(otpCodes)
-    .where(and(eq(otpCodes.phone, phone), gt(otpCodes.createdAt, hourAgo)));
-  if (perPhone >= OTP_PER_PHONE_PER_HOUR) throw tooMany("Too many codes requested. Try again in an hour.");
+    .where(and(eq(otpCodes.email, email), gt(otpCodes.createdAt, hourAgo)));
+  if (perEmail >= OTP_PER_EMAIL_PER_HOUR) throw tooMany("Too many codes requested. Try again in an hour.");
   const [{ value: perIp }] = await db
     .select({ value: count() })
     .from(otpCodes)
@@ -55,33 +63,39 @@ export async function sendOtp(phone: string, ip: string): Promise<{ expiresInSec
   if (perIp >= OTP_PER_IP_PER_HOUR) throw tooMany("Too many codes requested. Try again later.");
 
   const code = randomDigits(6);
-  await db.insert(otpCodes).values({
-    phone,
-    codeHash: otpHash(phone, code),
-    expiresAt: new Date(now + OTP_TTL_MS),
-    ip,
-  });
-  await sendOtpSms(phone, code);
+  const [inserted] = await db
+    .insert(otpCodes)
+    .values({ email, codeHash: otpHash(email, code), expiresAt: new Date(now + OTP_TTL_MS), ip })
+    .returning({ id: otpCodes.id });
+  const [known] = await db.select({ name: users.name }).from(users).where(eq(users.email, email)).limit(1);
+  try {
+    await sendOtpEmail(email, code, known?.name);
+  } catch (err) {
+    // Not sent: remove the code so it does not count against the resend limits.
+    await db.delete(otpCodes).where(eq(otpCodes.id, inserted!.id));
+    console.error("[email] could not send the login code:", err);
+    throw new ApiError(502, "email_failed", "We could not send the email. Please try again in a minute.");
+  }
 
-  // With the console SMS provider (development only) the code is also returned,
-  // so the login flow can be tested without a phone.
-  const devCode = env.smsProvider() === "console" && !env.isProd ? code : undefined;
+  // With the console email provider (development only) the code is also returned,
+  // so the login flow can be tested without a mailbox.
+  const devCode = env.emailProvider() === "console" && !env.isProd ? code : undefined;
   return { expiresInSeconds: OTP_TTL_MS / 1000, devCode };
 }
 
 /** Checks the code and returns the (possibly new) user. */
-export async function verifyOtp(phone: string, code: string, name?: string): Promise<SessionUser> {
+export async function verifyOtp(email: string, code: string, name?: string): Promise<SessionUser> {
   const db = await getDb();
   const [otp] = await db
     .select()
     .from(otpCodes)
-    .where(and(eq(otpCodes.phone, phone), isNull(otpCodes.consumedAt), gt(otpCodes.expiresAt, new Date())))
+    .where(and(eq(otpCodes.email, email), isNull(otpCodes.consumedAt), gt(otpCodes.expiresAt, new Date())))
     .orderBy(desc(otpCodes.createdAt))
     .limit(1);
   if (!otp) throw badRequest("This code has expired. Please request a new one.");
   if (otp.attempts >= OTP_MAX_ATTEMPTS) throw tooMany("Too many wrong attempts. Please request a new code.");
 
-  if (!safeEqual(otp.codeHash, otpHash(phone, code))) {
+  if (!safeEqual(otp.codeHash, otpHash(email, code))) {
     await db
       .update(otpCodes)
       .set({ attempts: otp.attempts + 1 })
@@ -97,8 +111,8 @@ export async function verifyOtp(phone: string, code: string, name?: string): Pro
     .returning({ id: otpCodes.id });
   if (consumed.length === 0) throw badRequest("This code has already been used.");
 
-  const isAdmin = env.adminPhones().some((p) => isSamePhone(p, phone));
-  const [existing] = await db.select().from(users).where(eq(users.phone, phone)).limit(1);
+  const isAdmin = env.adminEmails().includes(email);
+  const [existing] = await db.select().from(users).where(eq(users.email, email)).limit(1);
   if (existing) {
     const patch: Partial<typeof users.$inferInsert> = {};
     if (!existing.name && name) patch.name = name;
@@ -109,8 +123,8 @@ export async function verifyOtp(phone: string, code: string, name?: string): Pro
   }
   const [created] = await db
     .insert(users)
-    .values({ phone, name: name ?? null, role: isAdmin ? "admin" : "user" })
-    .onConflictDoUpdate({ target: users.phone, set: { updatedAt: new Date() } })
+    .values({ email, name: name ?? null, role: isAdmin ? "admin" : "user" })
+    .onConflictDoUpdate({ target: users.email, set: { updatedAt: new Date() } })
     .returning();
   return created!;
 }

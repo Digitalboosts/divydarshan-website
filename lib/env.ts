@@ -32,22 +32,30 @@ export const env = {
     return "dev-only-otp-secret";
   },
 
-  /** Phone numbers (10 digits or +91…) that become admins when they log in. */
-  adminPhones(): string[] {
-    return list(process.env.ADMIN_PHONES);
+  /** Email addresses (any case) that become admins when they log in. */
+  adminEmails(): string[] {
+    return list(process.env.ADMIN_EMAILS).map((e) => e.toLowerCase());
   },
 
-  /** "console" (dev: code printed to the server log) or "msg91". */
-  smsProvider(): "console" | "msg91" {
-    const value = (process.env.SMS_PROVIDER ?? "console").toLowerCase();
-    if (value !== "console" && value !== "msg91") throw new Error(`Unknown SMS_PROVIDER "${value}".`);
+  /** "console" (dev: code printed to the server log) or "smtp". */
+  emailProvider(): "console" | "smtp" {
+    const value = (process.env.EMAIL_PROVIDER ?? "console").toLowerCase();
+    if (value !== "console" && value !== "smtp") throw new Error(`Unknown EMAIL_PROVIDER "${value}".`);
     if (isProd && value === "console") {
-      throw new Error('SMS_PROVIDER must be "msg91" in production; "console" only logs the code.');
+      throw new Error('EMAIL_PROVIDER must be "smtp" in production; "console" only logs the code.');
     }
     return value;
   },
-  msg91(): { authKey: string; templateId: string } {
-    return { authKey: required("MSG91_AUTH_KEY"), templateId: required("MSG91_OTP_TEMPLATE_ID") };
+  smtp(): { host: string; port: number; user: string; pass: string; from: string } {
+    const user = required("SMTP_USER");
+    return {
+      host: process.env.SMTP_HOST || "smtp.gmail.com",
+      port: int(process.env.SMTP_PORT, 465),
+      user,
+      // Google shows App Passwords in groups of four ("abcd efgh ijkl mnop").
+      pass: required("SMTP_PASS").replace(/\s+/g, ""),
+      from: process.env.EMAIL_FROM || `Divy Darshan <${user}>`,
+    };
   },
 
   /** "mock" (dev: no real money) or "razorpay". */
