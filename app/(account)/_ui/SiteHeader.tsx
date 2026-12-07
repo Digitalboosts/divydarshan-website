@@ -21,18 +21,21 @@ const LANGUAGES = [
   { code: "gu", short: "ગુ", name: "ગુજરાતી", english: "Gujarati" },
 ];
 
-type DrawerText = { welcome: string; loginHint: string; language: string; explore: string; close: string; login: string; logout: string };
+type DrawerText = { welcome: string; loginHint: string; language: string; explore: string; close: string; login: string; logout: string; help: string };
 const DRAWER: Record<string, DrawerText> = {
-  en: { welcome: "Welcome to Divy Darshan", loginHint: "Login to see your orders and addresses", language: "Language", explore: "Explore", close: "Close", login: "Login", logout: "Logout" },
-  hi: { welcome: "दिव्य दर्शन में आपका स्वागत है", loginHint: "अपने ऑर्डर और पते देखने के लिए लॉगिन करें", language: "भाषा", explore: "खोजें", close: "बंद करें", login: "लॉगिन", logout: "लॉगआउट" },
-  bn: { welcome: "দিব্য দর্শনে আপনাকে স্বাগতম", loginHint: "আপনার অর্ডার ও ঠিকানা দেখতে লগইন করুন", language: "ভাষা", explore: "অন্বেষণ করুন", close: "বন্ধ করুন", login: "লগইন", logout: "লগআউট" },
-  gu: { welcome: "દિવ્ય દર્શનમાં તમારું સ્વાગત છે", loginHint: "તમારા ઓર્ડર અને સરનામાં જોવા માટે લોગિન કરો", language: "ભાષા", explore: "શોધો", close: "બંધ કરો", login: "લોગિન", logout: "લોગઆઉટ" },
-  kn: { welcome: "ದಿವ್ಯ ದರ್ಶನಕ್ಕೆ ಸ್ವಾಗತ", loginHint: "ನಿಮ್ಮ ಆರ್ಡರ್‌ಗಳು ಮತ್ತು ವಿಳಾಸಗಳನ್ನು ನೋಡಲು ಲಾಗಿನ್ ಮಾಡಿ", language: "ಭಾಷೆ", explore: "ಅನ್ವೇಷಿಸಿ", close: "ಮುಚ್ಚಿ", login: "ಲಾಗಿನ್", logout: "ಲಾಗ್ ಔಟ್" },
-  ml: { welcome: "ദിവ്യ ദർശനിലേക്ക് സ്വാഗതം", loginHint: "നിങ്ങളുടെ ഓർഡറുകളും വിലാസങ്ങളും കാണാൻ ലോഗിൻ ചെയ്യൂ", language: "ഭാഷ", explore: "കണ്ടെത്തൂ", close: "അടയ്ക്കുക", login: "ലോഗിൻ", logout: "ലോഗ് ഔട്ട്" },
-  mr: { welcome: "दिव्य दर्शनमध्ये आपले स्वागत आहे", loginHint: "तुमच्या ऑर्डर आणि पत्ते पाहण्यासाठी लॉगिन करा", language: "भाषा", explore: "एक्सप्लोर करा", close: "बंद करा", login: "लॉगिन", logout: "लॉगआउट" },
-  ta: { welcome: "திவ்ய தர்ஷனுக்கு வரவேற்கிறோம்", loginHint: "உங்கள் ஆர்டர்கள் மற்றும் முகவரிகளைப் பார்க்க உள்நுழையவும்", language: "மொழி", explore: "ஆராயுங்கள்", close: "மூடு", login: "உள்நுழைவு", logout: "வெளியேறு" },
-  te: { welcome: "దివ్య దర్శన్‌కు స్వాగతం", loginHint: "మీ ఆర్డర్లు మరియు చిరునామాలను చూడటానికి లాగిన్ చేయండి", language: "భాష", explore: "అన్వేషించండి", close: "మూసివేయండి", login: "లాగిన్", logout: "లాగ్ అవుట్" },
+  en: { welcome: "Welcome to Divy Darshan", loginHint: "Login to see your orders and addresses", language: "Language", explore: "Explore", close: "Close", login: "Login", logout: "Logout", help: "Help" },
+  hi: { welcome: "दिव्य दर्शन में आपका स्वागत है", loginHint: "अपने ऑर्डर और पते देखने के लिए लॉगिन करें", language: "भाषा", explore: "खोजें", close: "बंद करें", login: "लॉगिन", logout: "लॉगआउट", help: "सहायता" },
+  bn: { welcome: "দিব্য দর্শনে আপনাকে স্বাগতম", loginHint: "আপনার অর্ডার ও ঠিকানা দেখতে লগইন করুন", language: "ভাষা", explore: "অন্বেষণ করুন", close: "বন্ধ করুন", login: "লগইন", logout: "লগআউট", help: "সহায়তা" },
+  gu: { welcome: "દિવ્ય દર્શનમાં તમારું સ્વાગત છે", loginHint: "તમારા ઓર્ડર અને સરનામાં જોવા માટે લોગિન કરો", language: "ભાષા", explore: "શોધો", close: "બંધ કરો", login: "લોગિન", logout: "લોગઆઉટ", help: "મદદ" },
+  kn: { welcome: "ದಿವ್ಯ ದರ್ಶನಕ್ಕೆ ಸ್ವಾಗತ", loginHint: "ನಿಮ್ಮ ಆರ್ಡರ್‌ಗಳು ಮತ್ತು ವಿಳಾಸಗಳನ್ನು ನೋಡಲು ಲಾಗಿನ್ ಮಾಡಿ", language: "ಭಾಷೆ", explore: "ಅನ್ವೇಷಿಸಿ", close: "ಮುಚ್ಚಿ", login: "ಲಾಗಿನ್", logout: "ಲಾಗ್ ಔಟ್", help: "ಸಹಾಯ" },
+  ml: { welcome: "ദിവ്യ ദർശനിലേക്ക് സ്വാഗതം", loginHint: "നിങ്ങളുടെ ഓർഡറുകളും വിലാസങ്ങളും കാണാൻ ലോഗിൻ ചെയ്യൂ", language: "ഭാഷ", explore: "കണ്ടെത്തൂ", close: "അടയ്ക്കുക", login: "ലോഗിൻ", logout: "ലോഗ് ഔട്ട്", help: "സഹായം" },
+  mr: { welcome: "दिव्य दर्शनमध्ये आपले स्वागत आहे", loginHint: "तुमच्या ऑर्डर आणि पत्ते पाहण्यासाठी लॉगिन करा", language: "भाषा", explore: "एक्सप्लोर करा", close: "बंद करा", login: "लॉगिन", logout: "लॉगआउट", help: "मदत" },
+  ta: { welcome: "திவ்ய தர்ஷனுக்கு வரவேற்கிறோம்", loginHint: "உங்கள் ஆர்டர்கள் மற்றும் முகவரிகளைப் பார்க்க உள்நுழையவும்", language: "மொழி", explore: "ஆராயுங்கள்", close: "மூடு", login: "உள்நுழைவு", logout: "வெளியேறு", help: "உதவி" },
+  te: { welcome: "దివ్య దర్శన్‌కు స్వాగతం", loginHint: "మీ ఆర్డర్లు మరియు చిరునామాలను చూడటానికి లాగిన్ చేయండి", language: "భాష", explore: "అన్వేషించండి", close: "మూసివేయండి", login: "లాగిన్", logout: "లాగ్ అవుట్", help: "సహాయం" },
 };
+
+/** Help: Divy Darshan's WhatsApp (the same number as CONTACT in divydarshan.js). */
+const HELP_WHATSAPP = "https://wa.me/919341171960";
 
 /** The same page in another language (account pages take it as ?lang=). */
 function inLanguage(code: string) {
@@ -246,6 +249,12 @@ export function SiteHeader({ lang, active }: { lang: string; active?: "darshan" 
                 <span className="dh-row-label">{d.language}</span>
                 <span className="dh-pill">{current.short}</span>
               </button>
+              <a className="dh-row" href={HELP_WHATSAPP} target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+                </svg>
+                <span className="dh-row-label">{d.help}</span>
+              </a>
               {me && (
                 <button type="button" className="dh-row" onClick={signOut}>
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

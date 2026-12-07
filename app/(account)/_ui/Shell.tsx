@@ -1,3 +1,5 @@
+import { COMPANY } from "../_lib/company";
+import { legalFor } from "../_lib/legal";
 import { navFor, sitePath, textFor, withLang } from "../_lib/text";
 import { SiteHeader } from "./SiteHeader";
 
@@ -10,6 +12,14 @@ export type Tab = "home" | "puja" | "darshan" | "bhet" | "bookings";
 export function Shell({ lang, active, children }: { lang: string; active?: Tab; children: React.ReactNode }) {
   const t = textFor(lang);
   const nav = navFor(lang);
+  const legal = legalFor(lang);
+  const legalLinks: [string, string][] = [
+    [withLang("/about-us", lang), legal.about],
+    [withLang("/terms-of-use", lang), legal.terms],
+    [withLang("/privacy-and-cookie-policy", lang), legal.privacy],
+    [withLang("/refund-policy", lang), legal.refund],
+    [withLang("/terms-of-use", lang) + (lang === "en" ? "?" : "&") + "grievance=true", legal.grievance],
+  ];
   const bookings = withLang("/user/bookings", lang);
   const darshan = withLang("/daily-darshan", lang);
   // Icons from public/assets/tabs: <icon>.svg, or when active <icon>-active.svg with the
@@ -30,7 +40,20 @@ export function Shell({ lang, active, children }: { lang: string; active?: Tab; 
       <SiteHeader lang={lang} active={active === "darshan" || active === "bookings" ? active : undefined} />
       <main className="dd-main">{children}</main>
       <footer className="dd-foot">
-        © {new Date().getFullYear()} Divy Darshan · <a href={sitePath("/", lang)}>{t.home}</a>
+        <nav className="dd-foot-links" aria-label={legal.about}>
+          <a href={sitePath("/", lang)}>{t.home}</a>
+          {legalLinks.map(([href, label]) => (
+            <a key={label} href={href}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <p className="dd-foot-contact">
+          <a href={`tel:${COMPANY.tel}`}>{COMPANY.phone}</a> · <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+        </p>
+        <p>
+          All Rights Reserved © {new Date().getFullYear()} {COMPANY.name}
+        </p>
       </footer>
       <nav className="dd-tabbar" aria-label="Main">
         {tabs.map((tab) => {

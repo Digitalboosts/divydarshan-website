@@ -142,7 +142,7 @@
   // whatsapp: the Help links and the green WhatsApp button on puja pages.
   // phone: the blue "Call Us" button on puja pages.
   // Empty: the Help links are not shown, and the puja page buttons keep the old site's number.
-  var CONTACT = { whatsapp: "", phone: "" };
+  var CONTACT = { whatsapp: "919341171960", phone: "919341171960" };
 
   var LANG_PREFIX = /^\/(hi|bn|gu|kn|ml|mr|ta|te)(?:\/|$)/;
   var LABELS = {
@@ -191,7 +191,6 @@
       { key: "darshan", href: DARSHAN, label: D.navFull },
       { key: "bookings", href: BOOKINGS, label: L.bookings },
     ];
-    if (CONTACT.whatsapp) list.push({ key: "help", href: helpLink(), label: L.help, external: true });
     return list;
   }
 
@@ -411,8 +410,66 @@
     after.after(box);
   }
 
+  // Footer: Divy Darshan's office in the "Company & Office" block (divydarshan.css shows it
+  // once it is filled in), the phone number under the email, and the Instagram and Facebook
+  // icons to Divy Darshan's pages (the other icons go to the old site's and stay hidden).
+  var OFFICE = ["Divy Darshan", "C-1101, 11th Floor, Tower C, Urbtech Trade Center, Sector 132, Noida - 201304"];
+  var SOCIAL = {
+    instagram: "https://www.instagram.com/divydarshan_official",
+    facebook: "https://www.facebook.com/profile.php?id=61552776004309",
+  };
+  function phoneText() {
+    var n = CONTACT.phone.replace(/^91/, "");
+    return "+91 " + n.slice(0, 5) + " " + n.slice(5);
+  }
+  function footer() {
+    var foot = document.querySelector("footer");
+    if (!foot) return;
+    var office = foot.querySelector("div.col-span-2:has(> div.mt-4.flex.flex-col):not([data-dd-company])");
+    if (office) {
+      var lines = office.querySelector(":scope > div.mt-4");
+      var tag = (lines.firstElementChild && lines.firstElementChild.tagName) || "P";
+      lines.textContent = "";
+      OFFICE.forEach(function (text) {
+        var line = document.createElement(tag);
+        line.textContent = text;
+        lines.appendChild(line);
+      });
+      office.setAttribute("data-dd-company", "");
+    }
+    var mail = foot.querySelector('a[href^="mailto:"]');
+    if (mail && CONTACT.phone && !foot.querySelector("[data-dd-phone]")) {
+      // A copy of the email's list item, so the number gets its own line.
+      var row = mail.parentElement.tagName === "LI" ? mail.parentElement : mail;
+      var copy = row.cloneNode(true);
+      var tel = copy.tagName === "A" ? copy : copy.querySelector("a");
+      tel.setAttribute("href", "tel:+" + CONTACT.phone);
+      tel.textContent = phoneText();
+      copy.setAttribute("data-dd-phone", "");
+      row.after(copy);
+    }
+    Object.keys(SOCIAL).forEach(function (site) {
+      var links = foot.querySelectorAll('a[href*="' + site + '.com/utsav"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute("href", SOCIAL[site]);
+    });
+  }
+
+  // The old site's PostHog (now never started) left an id in visitors' browsers: removed.
+  function analyticsLeftovers() {
+    try {
+      Object.keys(localStorage).forEach(function (key) {
+        if (key.indexOf("ph_phc_") === 0 || key.indexOf("__ph_") === 0) localStorage.removeItem(key);
+      });
+    } catch (e) {}
+    document.cookie.split(";").forEach(function (c) {
+      var name = c.split("=")[0].trim();
+      if (name.indexOf("ph_phc_") === 0) document.cookie = name + "=; Max-Age=0; path=/";
+    });
+  }
+
   function apply() {
     desktopNav();
+    footer();
     drawerExplore();
     helpButton();
     darshanSection();
@@ -430,6 +487,7 @@
   }
 
   function start() {
+    analyticsLeftovers();
     apply();
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
   }
@@ -461,16 +519,12 @@
 // has rendered it (and again whenever React changes it), never before, so hydration is
 // untouched. Only the brand is changed: in Indian languages the same word also means
 // "festival", so each language has its own patterns for the brand forms only.
-// Not changed: the legal pages and About Us. They are the old company's own documents
-// and need your own text instead.
+// (About Us and the policies are our own pages, app/(account)/about-us etc., which do not load this file.)
 (function () {
-  var SKIP_PAGES = /^\/(?:(?:hi|bn|gu|kn|ml|mr|ta|te)\/)?(?:about-us|terms-of-use|privacy-and-cookie-policy|refund-policy|vendor-terms-policy)\/?$/;
-  if (SKIP_PAGES.test(location.pathname)) return;
-
   var m = location.pathname.match(/^\/(hi|bn|gu|kn|ml|mr|ta|te)(?:\/|$)/);
   var lang = m ? m[1] : "en";
   var END = "(?=\\s|[?:,.!।)\"']|$)";
-  var SUPPORT_EMAIL = "info@digitalboosts.com";
+  var SUPPORT_EMAIL = "support@divydarshan.in";
 
   var ENGLISH = [
     // Footer copyright line: the old company becomes Divy Darshan.

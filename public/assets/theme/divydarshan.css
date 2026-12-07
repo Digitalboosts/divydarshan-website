@@ -1000,12 +1000,21 @@ html body nav.fixed.bottom-0.md\:hidden {
 
 /* 20. Nothing of Utsav's: links to its app and social accounts are hidden (hero "Download
    App", footer store badges and social icons, the menu's app card), and so is the footer's
-   "Company & Office" block (its company name, address and CIN). The support address is
-   changed to Divy Darshan's by divydarshan.js. */
+   "Company & Office" block until divydarshan.js has put Divy Darshan's office in it (its
+   company name, address and CIN were the old site's). divydarshan.js also changes the
+   support address and points the Instagram and Facebook icons to Divy Darshan's pages. */
 html body a[href*="utsav" i]:not([href^="mailto:"], [href^="/"]) {
   display: none !important;
 }
-html body footer div.col-span-2:has(> div.mt-4.flex.flex-col) {
+html body footer div.col-span-2:has(> div.mt-4.flex.flex-col):not([data-dd-company]) {
+  display: none !important;
+}
+/* The footer's Compliance and Vendor Terms links: those old-site pages are gone, */
+html body footer span:has(> a[href$="/compliance-reports"]),
+html body footer span:has(> a[href$="/vendor-terms-policy"]),
+/* and "Read Blogs": there is no blog (its /gyan link goes to My Bookings). */
+html body footer li:has(> a[href$="/gyan"]),
+html body footer a[href$="/gyan"] {
   display: none !important;
 }
 

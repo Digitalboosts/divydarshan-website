@@ -2,21 +2,24 @@
 // still used by the reference pages, YouTube embeds and Razorpay Checkout are allowed. This blocks the
 // third-party trackers left in the original pages (Google Tag Manager, Facebook Pixel,
 // PostHog, MoEngage) and any request to another backend.
-const CSP = [
-  "default-src 'self'",
-  // React's development build needs eval() (call stacks in the dev overlay); production does not.
-  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"} https://checkout.razorpay.com https://www.youtube.com https://s.ytimg.com`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' data: https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://utsav-media.gumlet.io https://i.ytimg.com",
-  "media-src 'self' blob: https://utsav-media.gumlet.io",
-  "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com",
-  "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://www.youtube.com https://www.youtube-nocookie.com",
-  "worker-src 'self' blob:",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-].join("; ");
+// youtube: false on the home pages, whose only YouTube video (the old site's, in a section
+// hidden by divydarshan.css) is then not loaded at all.
+const csp = ({ youtube = true } = {}) =>
+  [
+    "default-src 'self'",
+    // React's development build needs eval() (call stacks in the dev overlay); production does not.
+    `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"} https://checkout.razorpay.com${youtube ? " https://www.youtube.com https://s.ytimg.com" : ""}`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https://utsav-media.gumlet.io https://i.ytimg.com",
+    "media-src 'self' blob: https://utsav-media.gumlet.io",
+    "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com",
+    `frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com${youtube ? " https://www.youtube.com https://www.youtube-nocookie.com" : ""}`,
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join("; ");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -65,6 +68,10 @@ const nextConfig = {
       { source: "/gyan", destination: "/user/bookings", permanent: false },
       { source: `/:lang(${langs})/gyan`, destination: "/user/bookings?lang=:lang", permanent: false },
       { source: `/:lang(${langs})/daily-darshan/:path*`, destination: "/daily-darshan/:path*?lang=:lang", permanent: false },
+      // About Us and the policies are our own pages, one page in every language; the old site's
+      // Vendor Terms and Compliance pages are gone.
+      { source: `/:lang(${langs})/:page(about-us|terms-of-use|privacy-and-cookie-policy|refund-policy)`, destination: "/:page?lang=:lang", permanent: false },
+      { source: `/:lang(${langs})?/:page(vendor-terms-policy|compliance-reports)`, destination: "/terms-of-use", permanent: false },
       { source: `/:section(${sections})/:path*`, destination: "/", permanent: false },
       { source: `/:lang(hi|bn|gu|kn|ml|mr|ta|te)/:section(${sections})/:path*`, destination: "/:lang", permanent: false },
       // Checkout and account pages are one page in every language: /hi/user/bookings -> /user/bookings?lang=hi.
@@ -77,7 +84,12 @@ const nextConfig = {
     return [
       {
         source: "/:path((?!api/|_next/|_site/|assets/).*)",
-        headers: [{ key: "Content-Security-Policy", value: CSP }],
+        headers: [{ key: "Content-Security-Policy", value: csp() }],
+      },
+      {
+        // The home pages, in every language (this one comes last, so it wins there).
+        source: "/:lang(hi|bn|gu|kn|ml|mr|ta|te)?",
+        headers: [{ key: "Content-Security-Policy", value: csp({ youtube: false }) }],
       },
       {
         // The original build's hashed JS/CSS/fonts never change.
