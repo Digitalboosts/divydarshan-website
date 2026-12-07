@@ -48,6 +48,8 @@ export const cartSchema = z.object({
   couponCode: z.string().trim().max(40).optional(),
   addressId: z.uuid().optional(),
   notes: z.string().trim().max(500).optional(),
+  /** WhatsApp / mobile number for puja updates (10 digits or +91…). Login is by email. */
+  contactPhone: z.string().trim().min(10).max(20).optional(),
 });
 export type CartInput = z.infer<typeof cartSchema>;
 

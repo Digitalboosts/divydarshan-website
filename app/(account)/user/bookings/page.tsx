@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "My bookings · Divy Darshan", robots
 export default async function Page({ searchParams }: Props) {
   const lang = langOf((await searchParams).lang);
   return (
-    <Shell lang={lang}>
+    <Shell lang={lang} active="bookings">
       <Bookings lang={lang} />
     </Shell>
   );

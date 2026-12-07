@@ -468,3 +468,886 @@ html body main section:has(.md\:w-md.rounded-2xl.overflow-clip) {
 html body header nav.type-link > div.relative {
   display: none !important;
 }
+
+/* ---------------------------------------------------------------- login popup
+   (divydarshan.js: email login in place of the old phone-number modal) */
+html.ddm-lock, html.ddm-lock body { overflow: hidden; }
+.ddm {
+  position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center;
+  padding: 24px 16px; background: rgb(15 12 30 / .55); overflow-y: auto; animation: ddm-in .18s ease-out;
+  font-family: "Mukta", system-ui, sans-serif; color: var(--dd-ink);
+}
+@keyframes ddm-in { from { opacity: 0; } to { opacity: 1; } }
+.ddm-box {
+  position: relative; display: grid; grid-template-columns: 1fr 1.15fr; width: 100%; max-width: 860px;
+  min-height: 440px; background: #fff; border-radius: 22px; box-shadow: 0 24px 70px rgb(0 0 0 / .3);
+}
+.ddm-close {
+  position: absolute; top: -18px; right: -18px; width: 38px; height: 38px; border-radius: 50%;
+  border: 2px solid #fff; background: var(--dd-indigo); color: #fff; font-size: 24px; line-height: 1;
+  cursor: pointer; display: grid; place-items: center; box-shadow: 0 4px 14px rgb(0 0 0 / .25);
+}
+.ddm-side {
+  border-radius: 22px 0 0 22px; padding: 34px 30px; color: #fff; overflow: hidden; position: relative;
+  background:
+    radial-gradient(120% 80% at 100% 100%, rgb(236 197 106 / .35), transparent 60%),
+    linear-gradient(150deg, var(--dd-indigo-mid) 0%, var(--dd-sindoor-deep) 62%, var(--dd-sindoor) 100%);
+}
+.ddm-logo { height: 46px; width: auto; display: block; margin-bottom: 26px; }
+.ddm-side h2 { font-family: var(--dd-font-heading); font-size: 1.55rem; line-height: 1.3; margin: 0 0 10px; color: #fff; }
+.ddm-side p { margin: 0 0 22px; opacity: .92; line-height: 1.5; }
+.ddm-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ddm-side li {
+  background: rgb(255 255 255 / .13); border: 1px solid rgb(255 255 255 / .22); border-radius: 12px;
+  padding: 10px 14px 10px 36px; position: relative; font-weight: 500;
+}
+.ddm-side li::before { content: "✓"; position: absolute; left: 14px; color: var(--dd-gold-light); font-weight: 700; }
+.ddm-main { display: flex; flex-direction: column; padding: 34px 34px 22px; }
+.ddm-form { flex: 1; display: flex; align-items: center; }
+.ddm-form form { width: 100%; display: grid; gap: 12px; }
+.ddm-title { font-family: var(--dd-font-heading); font-size: 1.35rem; margin: 0; color: var(--dd-ink); }
+.ddm-muted { margin: -6px 0 4px; color: #7a6656; font-size: .95rem; }
+.ddm-small { font-size: .85rem; margin: 0; }
+.ddm-input {
+  width: 100%; box-sizing: border-box; padding: 13px 14px; font: inherit; font-size: 1rem; color: var(--dd-ink);
+  border: 1px solid #e3d6c6; border-radius: 10px; background: #fff; outline: none;
+}
+.ddm-input:focus { border-color: var(--dd-sindoor); box-shadow: 0 0 0 3px rgb(224 85 43 / .15); }
+.ddm-otp { letter-spacing: .5em; font-size: 1.35rem; text-align: center; font-weight: 600; }
+.ddm-btn {
+  width: 100%; padding: 13px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 600;
+  font-size: 1.02rem; color: #fff; background: linear-gradient(90deg, var(--dd-sindoor), var(--dd-sindoor-deep));
+}
+.ddm-btn:disabled { opacity: .55; cursor: default; }
+.ddm-link { border: 0; background: none; padding: 0; font: inherit; color: var(--dd-sindoor-deep); text-decoration: underline; cursor: pointer; }
+.ddm-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fff1de; font-size: .92rem; }
+.ddm-error { margin: 0; color: #b3261e; font-size: .93rem; }
+.ddm-legal { margin: 18px 0 0; text-align: center; font-size: .8rem; color: #7a6656; }
+.ddm-legal a { color: var(--dd-ink); text-decoration: underline; }
+@media (max-width: 700px) {
+  .ddm { align-items: flex-end; padding: 0; }
+  .ddm-box { grid-template-columns: 1fr; min-height: 0; border-radius: 22px 22px 0 0; max-height: 92vh; overflow-y: auto; }
+  .ddm-close { top: 12px; right: 12px; z-index: 1; }
+  .ddm-side { border-radius: 22px 22px 0 0; padding: 22px 20px 18px; }
+  .ddm-logo { height: 36px; margin-bottom: 12px; }
+  .ddm-side h2 { font-size: 1.2rem; margin: 0; }
+  .ddm-side p, .ddm-side ul { display: none; }
+  .ddm-main { padding: 22px 20px 18px; }
+}
+
+/* 16. Mobile bottom bar: Home · Puja · Darshan · Bhet · Bookings, all from CSS so they are right
+   as soon as the bar appears (no swap after the page has loaded). The bar's switched-off
+   Siddha Store and Gyan tabs are shown as Daily Darshan (raised, in the middle) and Bookings;
+   their links are redirected there (next.config.mjs). Home gets the outline house icon. */
+html body nav.fixed.bottom-0 > ul.grid {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+html body nav.fixed.bottom-0 > ul > li:has(> a[href="/"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/hi"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/bn"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/gu"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/kn"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ml"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/mr"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ta"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/te"]) {
+  order: 1;
+}
+html body nav.fixed.bottom-0 > ul > li:has(> a[href="/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/hi/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/bn/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/gu/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/kn/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ml/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/mr/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ta/puja"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/te/puja"]) {
+  order: 2;
+}
+html body nav.fixed.bottom-0 > ul > li:has(> a[href="/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/hi/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/bn/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/gu/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/kn/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ml/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/mr/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ta/siddha-store"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/te/siddha-store"]) {
+  order: 3;
+}
+html body nav.fixed.bottom-0 > ul > li:has(> a[href="/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/hi/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/bn/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/gu/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/kn/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ml/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/mr/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ta/bhet"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/te/bhet"]) {
+  order: 4;
+}
+html body nav.fixed.bottom-0 > ul > li:has(> a[href="/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/hi/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/bn/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/gu/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/kn/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ml/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/mr/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/ta/gyan"]), html body nav.fixed.bottom-0 > ul > li:has(> a[href="/te/gyan"]) {
+  order: 5;
+}
+html body nav.fixed.bottom-0 > ul > li:has(> a[href*="/panchang"]) {
+  display: none;
+}
+html body nav.fixed.bottom-0 > ul > li > a:is([href$="/siddha-store"], [href$="/gyan"]) {
+  display: flex !important;
+}
+html body nav.fixed.bottom-0 .tab-glyph[class*="/utsav.svg"] {
+  --tab-glyph: url(/assets/tabs/home.svg?v=2);
+}
+html body nav.fixed.bottom-0 .tab-glyph[class*="/utsav-active.svg"] {
+  --tab-glyph: url(/assets/tabs/home-active.svg?v=2);
+}
+html body nav.fixed.bottom-0 .tab-glyph[class*="/utsav-active-accent.svg"] {
+  --tab-glyph: url(/assets/tabs/home-active-accent.svg?v=2);
+}
+html body nav.fixed.bottom-0 .tab-glyph:is([class*="/store.svg"], [class*="/store-active.svg"]) {
+  --tab-glyph: url(/assets/tabs/darshan.svg?v=2);
+}
+html body nav.fixed.bottom-0 .tab-glyph:is([class*="/book.svg"], [class*="/book-active.svg"]) {
+  --tab-glyph: url(/assets/tabs/bookings.svg?v=2);
+}
+html body nav.fixed.bottom-0 .tab-glyph:is([class*="/store-active-accent.svg"], [class*="/book-active-accent.svg"]) {
+  display: none;
+}
+/* Darshan: a raised round button in the middle. */
+html body nav.fixed.bottom-0 a[href$="/siddha-store"] {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  padding-top: 37px; /* where the other tabs' labels start */
+}
+html body nav.fixed.bottom-0 a[href$="/siddha-store"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -16px;
+  width: 50px;
+  height: 50px;
+  margin-left: -25px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--dd-sindoor), var(--dd-sindoor-deep));
+  box-shadow: 0 0 0 4px #fff, 0 6px 16px rgb(184 54 26 / 0.35);
+}
+/* The icon: solid, white, in the middle of the circle (-16px + (50px - 26px) / 2 = -4px). */
+html body nav.fixed.bottom-0 a[href$="/siddha-store"] .tab-glyph {
+  --tab-glyph: url(/assets/tabs/darshan-fill.svg?v=2);
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  color: #fff;
+  transform: none;
+}
+html body nav.fixed.bottom-0 a[href$="/siddha-store"] .type-tab-label {
+  color: var(--dd-sindoor-deep);
+  font-weight: 600;
+}
+/* Labels in every language (the bar's own say "Utsav", "Siddha Store" and "Gyan"). */
+html body nav.fixed.bottom-0 a:is(a[href="/"], a[href="/hi"], a[href="/bn"], a[href="/gu"], a[href="/kn"], a[href="/ml"], a[href="/mr"], a[href="/ta"], a[href="/te"], [href$="/siddha-store"], [href$="/gyan"]) .type-tab-label {
+  font-size: 0 !important;
+}
+html body nav.fixed.bottom-0 a:is(a[href="/"], a[href="/hi"], a[href="/bn"], a[href="/gu"], a[href="/kn"], a[href="/ml"], a[href="/mr"], a[href="/ta"], a[href="/te"], [href$="/siddha-store"], [href$="/gyan"]) .type-tab-label::after {
+  font-size: 11px;
+  line-height: 14px;
+}
+html body nav.fixed.bottom-0 a[href="/"] .type-tab-label::after {
+  content: "Home";
+}
+html body nav.fixed.bottom-0 a[href="/siddha-store"] .type-tab-label::after {
+  content: "Darshan";
+}
+html body nav.fixed.bottom-0 a[href="/gyan"] .type-tab-label::after {
+  content: "Bookings";
+}
+html body nav.fixed.bottom-0 a[href="/hi"] .type-tab-label::after {
+  content: "होम";
+}
+html body nav.fixed.bottom-0 a[href="/hi/siddha-store"] .type-tab-label::after {
+  content: "दर्शन";
+}
+html body nav.fixed.bottom-0 a[href="/hi/gyan"] .type-tab-label::after {
+  content: "बुकिंग";
+}
+html body nav.fixed.bottom-0 a[href="/bn"] .type-tab-label::after {
+  content: "হোম";
+}
+html body nav.fixed.bottom-0 a[href="/bn/siddha-store"] .type-tab-label::after {
+  content: "দর্শন";
+}
+html body nav.fixed.bottom-0 a[href="/bn/gyan"] .type-tab-label::after {
+  content: "বুকিং";
+}
+html body nav.fixed.bottom-0 a[href="/gu"] .type-tab-label::after {
+  content: "હોમ";
+}
+html body nav.fixed.bottom-0 a[href="/gu/siddha-store"] .type-tab-label::after {
+  content: "દર્શન";
+}
+html body nav.fixed.bottom-0 a[href="/gu/gyan"] .type-tab-label::after {
+  content: "બુકિંગ";
+}
+html body nav.fixed.bottom-0 a[href="/kn"] .type-tab-label::after {
+  content: "ಮುಖಪುಟ";
+}
+html body nav.fixed.bottom-0 a[href="/kn/siddha-store"] .type-tab-label::after {
+  content: "ದರ್ಶನ";
+}
+html body nav.fixed.bottom-0 a[href="/kn/gyan"] .type-tab-label::after {
+  content: "ಬುಕಿಂಗ್";
+}
+html body nav.fixed.bottom-0 a[href="/ml"] .type-tab-label::after {
+  content: "ഹോം";
+}
+html body nav.fixed.bottom-0 a[href="/ml/siddha-store"] .type-tab-label::after {
+  content: "ദർശനം";
+}
+html body nav.fixed.bottom-0 a[href="/ml/gyan"] .type-tab-label::after {
+  content: "ബുക്കിംഗ്";
+}
+html body nav.fixed.bottom-0 a[href="/mr"] .type-tab-label::after {
+  content: "होम";
+}
+html body nav.fixed.bottom-0 a[href="/mr/siddha-store"] .type-tab-label::after {
+  content: "दर्शन";
+}
+html body nav.fixed.bottom-0 a[href="/mr/gyan"] .type-tab-label::after {
+  content: "बुकिंग";
+}
+html body nav.fixed.bottom-0 a[href="/ta"] .type-tab-label::after {
+  content: "முகப்பு";
+}
+html body nav.fixed.bottom-0 a[href="/ta/siddha-store"] .type-tab-label::after {
+  content: "தரிசனம்";
+}
+html body nav.fixed.bottom-0 a[href="/ta/gyan"] .type-tab-label::after {
+  content: "முன்பதிவு";
+}
+html body nav.fixed.bottom-0 a[href="/te"] .type-tab-label::after {
+  content: "హోమ్";
+}
+html body nav.fixed.bottom-0 a[href="/te/siddha-store"] .type-tab-label::after {
+  content: "దర్శనం";
+}
+html body nav.fixed.bottom-0 a[href="/te/gyan"] .type-tab-label::after {
+  content: "బుకింగ్";
+}
+
+/* 17. Home page: "Daily Darshan on WhatsApp" section (added by divydarshan.js). */
+html body .ddc {
+  padding: 40px 16px;
+  background:
+    radial-gradient(circle at 85% 20%, rgb(224 85 43 / 0.12), transparent 45%),
+    linear-gradient(180deg, #fff8ef 0%, #fdeedd 100%);
+  border-top: 1px solid #f5dcc2;
+  border-bottom: 1px solid #f5dcc2;
+}
+html body .ddc-in {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 48px;
+}
+html body .ddc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #f3cfae;
+  color: var(--dd-sindoor-deep);
+  font-size: 13px;
+  font-weight: 600;
+}
+html body .ddc h2 {
+  margin: 14px 0 10px;
+  font-size: clamp(26px, 3.4vw, 40px);
+  line-height: 1.15;
+  font-weight: 700;
+  color: #2a1a12;
+}
+html body .ddc-lead {
+  margin: 0;
+  max-width: 560px;
+  color: #5b4637;
+  font-size: 16px;
+  line-height: 1.6;
+}
+html body .ddc-points {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+html body .ddc-points li {
+  position: relative;
+  padding-left: 30px;
+  color: #3b2a1f;
+  font-weight: 500;
+  font-size: 15px;
+}
+html body .ddc-points li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+html body .ddc-actions {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+html body .ddc-join {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #25d366, #128c7e);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgb(18 140 126 / 0.3);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+html body .ddc-join:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgb(18 140 126 / 0.38);
+}
+html body .ddc-more {
+  color: var(--dd-sindoor-deep);
+  font-weight: 600;
+  text-decoration: none;
+}
+html body .ddc-more:hover {
+  text-decoration: underline;
+}
+html body .ddc-phone {
+  display: block;
+  width: 260px;
+  padding: 10px;
+  border-radius: 34px;
+  background: #1d1d1f;
+  box-shadow: 0 24px 50px rgb(60 30 10 / 0.28);
+  transform: rotate(3deg);
+  text-decoration: none;
+}
+html body .ddc-screen {
+  display: block;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #efeae2 radial-gradient(rgb(0 0 0 / 0.05) 1px, transparent 1px) 0 0 / 14px 14px;
+}
+html body .ddc-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 14px 10px;
+  background: #0b5c4f;
+  color: #fff;
+}
+html body .ddc-top b {
+  display: block;
+  font-size: 13px;
+}
+html body .ddc-top small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.8;
+}
+html body .ddc-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff3e4;
+  font-size: 18px;
+}
+html body .ddc-chat {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+html body .ddc-msg {
+  display: block;
+  padding: 4px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.08);
+  max-width: 88%;
+}
+html body .ddc-msg img {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+html body .ddc-cap {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 4px 1px;
+  color: #222;
+  font-size: 11.5px;
+}
+html body .ddc-cap time {
+  color: #8a8a8a;
+  font-size: 10px;
+  align-self: flex-end;
+}
+@media (max-width: 767px) {
+  html body .ddc {
+    padding: 32px 16px;
+  }
+  html body .ddc-in {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    text-align: left;
+  }
+  html body .ddc-phone {
+    width: 220px;
+    margin: 0 auto;
+    transform: none;
+  }
+  html body .ddc-msg img {
+    height: 96px;
+  }
+  html body .ddc-join {
+    width: 100%;
+    justify-content: center;
+  }
+  html body .ddc-actions {
+    justify-content: center;
+  }
+}
+
+/* 18. Desktop header: Puja · Bhet · Daily Darshan · My Bookings, from CSS so all four are
+   there from the first paint. The header's own Siddha Store and Gyan links are shown as
+   "Daily Darshan" and "My Bookings" (their addresses redirect there, see next.config.mjs). */
+html body header nav.type-link > a:is([href$="/siddha-store"], [href$="/gyan"]) {
+  display: block !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+html body header nav.type-link > a:is([href$="/siddha-store"], [href$="/gyan"])::before {
+  display: block;
+  font-size: 15px;
+  line-height: 22px;
+}
+html body header nav.type-link > a[href$="/siddha-store"] {
+  order: 3;
+}
+html body header nav.type-link > a[href$="/gyan"] {
+  order: 4;
+}
+html body header nav.type-link > :not(a[href$="/puja"], a[href$="/bhet"], a[href$="/siddha-store"], a[href$="/gyan"]) {
+  order: 5;
+}
+html body header nav.type-link > a[href="/siddha-store"]::before {
+  content: "Daily Darshan";
+}
+html body header nav.type-link > a[href="/gyan"]::before {
+  content: "My Bookings";
+}
+html body header nav.type-link > a[href="/hi/siddha-store"]::before {
+  content: "दैनिक दर्शन";
+}
+html body header nav.type-link > a[href="/hi/gyan"]::before {
+  content: "मेरी बुकिंग";
+}
+html body header nav.type-link > a[href="/bn/siddha-store"]::before {
+  content: "প্রতিদিনের দর্শন";
+}
+html body header nav.type-link > a[href="/bn/gyan"]::before {
+  content: "আমার বুকিং";
+}
+html body header nav.type-link > a[href="/gu/siddha-store"]::before {
+  content: "દૈનિક દર્શન";
+}
+html body header nav.type-link > a[href="/gu/gyan"]::before {
+  content: "મારી બુકિંગ";
+}
+html body header nav.type-link > a[href="/kn/siddha-store"]::before {
+  content: "ದೈನಂದಿನ ದರ್ಶನ";
+}
+html body header nav.type-link > a[href="/kn/gyan"]::before {
+  content: "ನನ್ನ ಬುಕಿಂಗ್";
+}
+html body header nav.type-link > a[href="/ml/siddha-store"]::before {
+  content: "ദിവസേനയുള്ള ദർശനം";
+}
+html body header nav.type-link > a[href="/ml/gyan"]::before {
+  content: "എന്റെ ബുക്കിംഗ്";
+}
+html body header nav.type-link > a[href="/mr/siddha-store"]::before {
+  content: "दैनिक दर्शन";
+}
+html body header nav.type-link > a[href="/mr/gyan"]::before {
+  content: "माझी बुकिंग";
+}
+html body header nav.type-link > a[href="/ta/siddha-store"]::before {
+  content: "தினசரி தரிசனம்";
+}
+html body header nav.type-link > a[href="/ta/gyan"]::before {
+  content: "எனது முன்பதிவு";
+}
+html body header nav.type-link > a[href="/te/siddha-store"]::before {
+  content: "రోజువారీ దర్శనం";
+}
+html body header nav.type-link > a[href="/te/gyan"]::before {
+  content: "నా బుకింగ్‌లు";
+}
+
+/* 19. Mobile bottom bar: always shown (the old site slid it away while scrolling down). */
+html body nav.fixed.bottom-0.md\:hidden {
+  translate: none !important;
+  transform: none !important;
+}
+
+/* 20. Nothing of Utsav's: links to its app and social accounts are hidden (hero "Download
+   App", footer store badges and social icons, the menu's app card), and so is the footer's
+   "Company & Office" block until divydarshan.js has put Divy Darshan's office in it (its
+   company name, address and CIN were the old site's). divydarshan.js also changes the
+   support address and points the Instagram and Facebook icons to Divy Darshan's pages. */
+html body a[href*="utsav" i]:not([href^="mailto:"], [href^="/"]) {
+  display: none !important;
+}
+html body footer div.col-span-2:has(> div.mt-4.flex.flex-col):not([data-dd-company]) {
+  display: none !important;
+}
+/* The footer's Compliance and Vendor Terms links: those old-site pages are gone, */
+html body footer span:has(> a[href$="/compliance-reports"]),
+html body footer span:has(> a[href$="/vendor-terms-policy"]),
+/* and "Read Blogs": there is no blog (its /gyan link goes to My Bookings). */
+html body footer li:has(> a[href$="/gyan"]),
+html body footer a[href$="/gyan"] {
+  display: none !important;
+}
+
+/* 21. Home page: the old "How to book" section (Utsav's video) is hidden; in its place
+   divydarshan.js adds "From the temple to your home" (.ddj): four steps with photos. */
+html body main section.from-pink_600.to-orange_600:has(.aspect-video) {
+  display: none !important;
+}
+html body .ddj {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 72px 16px 76px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 12% 0%, rgb(224 85 43 / 0.34), transparent 42%),
+    radial-gradient(circle at 92% 100%, rgb(201 150 43 / 0.26), transparent 40%),
+    linear-gradient(160deg, #141737 0%, #1b1f4b 45%, #2c2f7a 100%);
+  border-top: 3px solid var(--dd-gold);
+  border-bottom: 3px solid var(--dd-gold);
+}
+/* The logo's mandala, large and faint, slowly turning. */
+html body .ddj-mandala {
+  position: absolute;
+  z-index: -1;
+  top: -140px;
+  right: -140px;
+  width: 440px;
+  height: 440px;
+  background: url(/assets/brand/divy-darshan-logo-white.webp) left center / auto 100% no-repeat;
+  opacity: 0.08;
+  animation: ddj-turn 120s linear infinite;
+}
+@keyframes ddj-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+html body .ddj-in {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+html body .ddj-head {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+}
+html body .ddj-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(236 197 106 / 0.45);
+  color: var(--dd-gold-light);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+html body .ddj h2 {
+  margin: 16px 0 12px;
+  font-family: var(--dd-font-heading);
+  font-size: clamp(27px, 3.6vw, 42px);
+  line-height: 1.2;
+  font-weight: 700;
+  color: #fff;
+}
+html body .ddj h2 em {
+  font-style: normal;
+  background: linear-gradient(90deg, var(--dd-gold-light), #f6a15b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html body .ddj-lead {
+  margin: 0;
+  color: rgb(255 255 255 / 0.78);
+  font-size: 16px;
+  line-height: 1.65;
+}
+html body .ddj-steps {
+  list-style: none;
+  margin: 48px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+html body .ddj-step {
+  position: relative;
+  padding: 12px 12px 22px;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(236 197 106 / 0.22);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.6s ease, transform 0.6s ease, border-color 0.3s, box-shadow 0.3s;
+  transition-delay: calc(var(--i) * 130ms);
+}
+html body .ddj-on .ddj-step {
+  opacity: 1;
+  transform: none;
+}
+html body .ddj-on .ddj-step:hover {
+  transform: translateY(-6px);
+  border-color: rgb(236 197 106 / 0.6);
+  box-shadow: 0 20px 40px -22px rgb(0 0 0 / 0.7);
+  transition-delay: 0s;
+}
+/* A gold chevron between the steps. */
+html body .ddj-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 32%;
+  right: -21px;
+  width: 11px;
+  height: 11px;
+  border-top: 2px solid var(--dd-gold-light);
+  border-right: 2px solid var(--dd-gold-light);
+  transform: rotate(45deg);
+  opacity: 0.75;
+}
+html body .ddj-pic {
+  position: relative;
+  aspect-ratio: 4 / 3;
+}
+html body .ddj-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+  transition: filter 0.4s;
+}
+html body .ddj-step:hover .ddj-pic img {
+  filter: saturate(1.2) brightness(1.05);
+}
+html body .ddj-pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: linear-gradient(to top, rgb(20 23 55 / 0.55), transparent 55%);
+}
+html body .ddj-num {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  left: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--dd-gold-light), var(--dd-gold));
+  color: var(--dd-indigo);
+  font-family: var(--dd-font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
+}
+html body .ddj-icon {
+  position: absolute;
+  z-index: 1;
+  right: 14px;
+  bottom: -20px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--dd-sindoor), var(--dd-sindoor-deep));
+  border: 3px solid #262a63;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  box-shadow: 0 6px 16px rgb(184 54 26 / 0.45);
+}
+html body .ddj-step h3 {
+  margin: 28px 4px 6px;
+  font-family: var(--dd-font-heading);
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #fff;
+}
+html body .ddj-step p {
+  margin: 0 4px;
+  color: rgb(255 255 255 / 0.72);
+  font-size: 14px;
+  line-height: 1.55;
+}
+html body .ddj-actions {
+  margin-top: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+html body .ddj-book,
+html body .ddj-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+html body .ddj-book {
+  padding: 14px 30px;
+  background: linear-gradient(135deg, var(--dd-sindoor), var(--dd-sindoor-deep));
+  color: #fff;
+  box-shadow: 0 12px 26px -10px rgb(224 85 43 / 0.75);
+}
+html body .ddj-wa {
+  padding: 12px 22px;
+  border: 1.5px solid rgb(255 255 255 / 0.35);
+  color: #fff;
+}
+html body .ddj-wa svg {
+  color: #25d366;
+}
+html body .ddj-book:hover,
+html body .ddj-wa:hover {
+  transform: translateY(-2px);
+}
+html body .ddj-wa:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+@media (max-width: 1023px) {
+  html body .ddj-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html body .ddj-step:nth-child(2)::after {
+    display: none;
+  }
+}
+/* Phones: a timeline, photo on the left. */
+@media (max-width: 639px) {
+  html body .ddj {
+    padding: 52px 16px 56px;
+  }
+  html body .ddj-mandala {
+    top: -90px;
+    right: -110px;
+    width: 300px;
+    height: 300px;
+  }
+  html body .ddj-lead {
+    font-size: 15px;
+  }
+  html body .ddj-steps {
+    margin-top: 32px;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  html body .ddj-step {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: center;
+    padding: 10px 14px 10px 10px;
+    border-radius: 18px;
+  }
+  html body .ddj-step:not(:last-child)::after {
+    display: block;
+    top: auto;
+    bottom: -12px;
+    right: auto;
+    left: 57px;
+    width: 8px;
+    height: 8px;
+    transform: rotate(135deg);
+  }
+  html body .ddj-step:nth-child(2)::after {
+    display: block;
+  }
+  html body .ddj-pic {
+    grid-row: span 2;
+    aspect-ratio: 1;
+  }
+  html body .ddj-pic img,
+  html body .ddj-pic::after {
+    border-radius: 12px;
+  }
+  html body .ddj-num {
+    top: 6px;
+    left: 6px;
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+  html body .ddj-icon {
+    right: -10px;
+    bottom: -8px;
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+    border-width: 2px;
+  }
+  html body .ddj-step h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    align-self: end;
+  }
+  html body .ddj-step p {
+    margin: 0;
+    font-size: 13.5px;
+    align-self: start;
+  }
+  html body .ddj-actions {
+    margin-top: 32px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  html body .ddj-book,
+  html body .ddj-wa {
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .ddj-mandala {
+    animation: none;
+  }
+  html body .ddj-step {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

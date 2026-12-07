@@ -67,7 +67,7 @@ async function savedAddresses(userId: string) {
 export async function legacyUserAuth(user: SessionUser) {
   return {
     authType: AUTH_TYPE_PHONE,
-    authID: user.phone,
+    authID: user.email ?? user.phone,
     isLoggedIn: true,
     User: legacyUser(user),
     User_Config: {

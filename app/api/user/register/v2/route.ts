@@ -29,7 +29,7 @@ export const POST = legacyRoute(async (req) => {
       accessToken: req.cookies.get(SESSION_COOKIE)?.value ?? body.newUserKey ?? null,
       uid: updated!.id,
       User: legacyUser(updated!),
-      UserAuth: { authType: AUTH_TYPE_PHONE, authID: updated!.phone, isLoggedIn: true },
+      UserAuth: { authType: AUTH_TYPE_PHONE, authID: updated!.email ?? updated!.phone, isLoggedIn: true },
       UserMetric: {},
     },
     201,

@@ -21,6 +21,9 @@ function required(name: string): string {
   return value;
 }
 
+// The Daily Darshan WhatsApp channel (public link); WHATSAPP_COMMUNITY_URL overrides it.
+const DEFAULT_WHATSAPP_COMMUNITY_URL = "https://whatsapp.com/channel/0029Vb9haw0JJhzf7VlFQO1J";
+
 export const env = {
   isProd,
 
@@ -32,22 +35,30 @@ export const env = {
     return "dev-only-otp-secret";
   },
 
-  /** Phone numbers (10 digits or +91…) that become admins when they log in. */
-  adminPhones(): string[] {
-    return list(process.env.ADMIN_PHONES);
+  /** Email addresses (any case) that become admins when they log in. */
+  adminEmails(): string[] {
+    return list(process.env.ADMIN_EMAILS).map((e) => e.toLowerCase());
   },
 
-  /** "console" (dev: code printed to the server log) or "msg91". */
-  smsProvider(): "console" | "msg91" {
-    const value = (process.env.SMS_PROVIDER ?? "console").toLowerCase();
-    if (value !== "console" && value !== "msg91") throw new Error(`Unknown SMS_PROVIDER "${value}".`);
+  /** "console" (dev: code printed to the server log) or "smtp". */
+  emailProvider(): "console" | "smtp" {
+    const value = (process.env.EMAIL_PROVIDER ?? "console").toLowerCase();
+    if (value !== "console" && value !== "smtp") throw new Error(`Unknown EMAIL_PROVIDER "${value}".`);
     if (isProd && value === "console") {
-      throw new Error('SMS_PROVIDER must be "msg91" in production; "console" only logs the code.');
+      throw new Error('EMAIL_PROVIDER must be "smtp" in production; "console" only logs the code.');
     }
     return value;
   },
-  msg91(): { authKey: string; templateId: string } {
-    return { authKey: required("MSG91_AUTH_KEY"), templateId: required("MSG91_OTP_TEMPLATE_ID") };
+  smtp(): { host: string; port: number; user: string; pass: string; from: string } {
+    const user = required("SMTP_USER");
+    return {
+      host: process.env.SMTP_HOST || "smtp.gmail.com",
+      port: int(process.env.SMTP_PORT, 465),
+      user,
+      // Google shows App Passwords in groups of four ("abcd efgh ijkl mnop").
+      pass: required("SMTP_PASS").replace(/\s+/g, ""),
+      from: process.env.EMAIL_FROM || `Divy Darshan <${user}>`,
+    };
   },
 
   /** "mock" (dev: no real money) or "razorpay". */
@@ -73,6 +84,20 @@ export const env = {
   },
   freeShippingAbove(): number {
     return int(process.env.FREE_SHIPPING_ABOVE_PAISE, 0);
+  },
+
+  /** Invite link of the WhatsApp community (Daily Darshan), e.g. https://chat.whatsapp.com/… */
+  whatsappCommunityUrl(): string | undefined {
+    const url = process.env.WHATSAPP_COMMUNITY_URL?.trim() || DEFAULT_WHATSAPP_COMMUNITY_URL;
+    return /^https:\/\//.test(url) ? url : undefined;
+  },
+
+  /** Public address of the site (SITE_URL, else Vercel's production domain), if known. */
+  siteUrl(): string | undefined {
+    const url =
+      process.env.SITE_URL ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+    return url ? url.replace(/\/+$/, "") : undefined;
   },
 
   /** Vercel Cron sends `Authorization: Bearer $CRON_SECRET`. */

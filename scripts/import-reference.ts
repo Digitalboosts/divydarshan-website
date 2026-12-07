@@ -7,7 +7,7 @@
 //   bhet   data/reference/bhet.json  -> offerings (chadhava / daan / prasad / bhet) per temple
 //
 // Usage (the site must be running; ADMIN_TOKEN is the token from POST /api/v1/auth/otp/verify
-// for a number listed in ADMIN_PHONES):
+// for an email listed in ADMIN_EMAILS):
 //   ADMIN_TOKEN=... npx tsx scripts/import-reference.ts [pujas|bhet|all] [--update-drafts]
 //   BASE_URL=https://your-site.vercel.app ADMIN_TOKEN=... npx tsx scripts/import-reference.ts all
 // Running it again skips what already exists. --update-drafts refreshes the benefits and FAQs

@@ -14,7 +14,7 @@ type Order = Row & {
   contactPhone: string;
   notes: string | null;
   needsAttention: string | null;
-  customer: { id: string; name: string | null; phone: string };
+  customer: { id: string; name: string | null; email: string | null; phone: string | null };
 };
 type Item = {
   id: string;
@@ -64,7 +64,7 @@ export function OrderList() {
           setSearch(q.trim());
         }}
       >
-        <input className="dd-input" placeholder="Order no., phone or name" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="dd-input" placeholder="Order no., phone, email or name" value={q} onChange={(e) => setQ(e.target.value)} />
         <select
           className="dd-input"
           value={status}
@@ -105,7 +105,7 @@ function OrderCard({ order }: { order: Order }) {
     <div className="dd-card">
       <div className="dd-spread">
         <div>
-          <b>#{order.orderNumber}</b> · {order.customer.name ?? "—"} · {order.customer.phone}
+          <b>#{order.orderNumber}</b> · {order.customer.name ?? "—"} · {order.customer.email ?? order.customer.phone} · WhatsApp {order.contactPhone}
           <div className="dd-muted">
             {order.paidAt ? `Paid ${ist(order.paidAt)}` : `Created ${ist(order.createdAt)}`}
             {order.notes ? ` · ${order.notes}` : ""}

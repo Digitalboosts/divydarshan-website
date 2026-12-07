@@ -4,12 +4,28 @@ import { useEffect, useState } from "react";
 import { api, syncHeaderUser, type Me } from "../_lib/client";
 import { textFor } from "../_lib/text";
 
-/** Mobile number → 6-digit code → (first time) name. Calls onDone with the logged-in user. */
-export function Login({ lang, onDone, title }: { lang: string; onDone: (me: Me) => void; title?: string }) {
+/**
+ * Email → 6-digit code (by email) → (first time) name. Calls onDone with the logged-in user.
+ * `initial` is the email and code from the email's "Log in" button: they are filled in.
+ */
+export function Login({
+  lang,
+  onDone,
+  title,
+  next,
+  initial,
+}: {
+  lang: string;
+  onDone: (me: Me) => void;
+  title?: string;
+  /** Where the email's "Log in" button goes after logging in. */
+  next?: string;
+  initial?: { email: string; code: string };
+}) {
   const t = textFor(lang);
-  const [step, setStep] = useState<"phone" | "code" | "name">("phone");
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
+  const [step, setStep] = useState<"email" | "code" | "name">(initial ? "code" : "email");
+  const [email, setEmail] = useState(initial?.email ?? "");
+  const [code, setCode] = useState(initial?.code ?? "");
   const [name, setName] = useState("");
   const [devCode, setDevCode] = useState<string | null>(null);
   const [wait, setWait] = useState(0);
@@ -37,7 +53,7 @@ export function Login({ lang, onDone, title }: { lang: string; onDone: (me: Me) 
 
   const send = () =>
     run(async () => {
-      const res = await api<{ devCode?: string }>("auth/otp/send", { body: { phone } });
+      const res = await api<{ devCode?: string }>("auth/otp/send", { body: { email: email.trim(), lang, next } });
       setDevCode(res.devCode ?? null);
       setCode("");
       setStep("code");
@@ -52,22 +68,26 @@ export function Login({ lang, onDone, title }: { lang: string; onDone: (me: Me) 
 
   const verify = () =>
     run(async () => {
-      const { user } = await api<{ user: Me }>("auth/otp/verify", { body: { phone, code } });
-      if (user.name) return finish(user);
+      const { user, isNew } = await api<{ user: Me; isNew: boolean }>("auth/otp/verify", { body: { email: email.trim(), code } });
+      if (!isNew) return finish(user);
+      // Logged in, named from the email address: let them confirm or change the name.
+      await syncHeaderUser(user);
       setUser(user);
+      setName(user.name ?? "");
       setStep("name");
     });
 
   const saveName = () =>
     run(async () => {
-      const { user: updated } = await api<{ user: Me }>("me", { method: "PATCH", body: { name } });
+      if (name.trim() === user!.name) return finish(user!);
+      const { user: updated } = await api<{ user: Me }>("me", { method: "PATCH", body: { name: name.trim() } });
       await finish({ ...user!, ...updated });
     });
 
   return (
     <div className="dd-stack">
       <h2>{title ?? t.loginTitle}</h2>
-      {step === "phone" && (
+      {step === "email" && (
         <form
           className="dd-stack"
           onSubmit={(e) => {
@@ -77,22 +97,20 @@ export function Login({ lang, onDone, title }: { lang: string; onDone: (me: Me) 
         >
           <p className="dd-muted">{t.loginNote}</p>
           <label className="dd-field">
-            <span>{t.phone}</span>
-            <div className="dd-phone">
-              <b>+91</b>
-              <input
-                className="dd-input"
-                inputMode="numeric"
-                autoComplete="tel-national"
-                maxLength={10}
-                value={phone}
-                onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-                placeholder="98XXXXXXXX"
-                required
-              />
-            </div>
+            <span>{t.email}</span>
+            <input
+              className="dd-input"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              maxLength={254}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@example.com"
+              required
+            />
           </label>
-          <button className="dd-btn wide" disabled={busy || phone.length !== 10}>
+          <button className="dd-btn wide" disabled={busy || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())}>
             {t.sendCode}
           </button>
         </form>
@@ -106,10 +124,12 @@ export function Login({ lang, onDone, title }: { lang: string; onDone: (me: Me) 
           }}
         >
           <p className="dd-muted">
-            {t.codeSentTo} +91 {phone} ·{" "}
-            <button type="button" className="dd-linkbtn" onClick={() => setStep("phone")}>
+            {t.codeSentTo} <b>{email.trim()}</b> ·{" "}
+            <button type="button" className="dd-linkbtn" onClick={() => setStep("email")}>
               {t.change}
             </button>
+            <br />
+            {t.checkSpam}
           </p>
           {devCode && (
             <p className="dd-note">
@@ -122,9 +142,8 @@ export function Login({ lang, onDone, title }: { lang: string; onDone: (me: Me) 
               className="dd-input dd-otp"
               inputMode="numeric"
               autoComplete="one-time-code"
-              maxLength={6}
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
               autoFocus
               required
             />

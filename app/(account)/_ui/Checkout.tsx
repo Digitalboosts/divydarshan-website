@@ -12,6 +12,11 @@ import type { Booking, BookingAddOn } from "@/lib/booking";
 import { api, day, fetchMe, readSavedCart, rupees, syncHeaderUser, type Me } from "../_lib/client";
 import { sitePath, textFor, withLang, type Text } from "../_lib/text";
 import { AddressForm, addressText, loadAddresses, type Address } from "./Addresses";
+import { SiteHeader } from "./SiteHeader";
+
+/** The WhatsApp number used last time, to fill in next time. */
+const WHATSAPP_KEY = "dd_whatsapp";
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 type Quote = {
   lines: { title: string; quantity: number; total: number; isAddOn: boolean }[];
@@ -64,7 +69,6 @@ export function Checkout({ booking, lang }: { booking: Booking; lang: string }) 
   const [addOnQty, setAddOnQty] = useState<Record<string, number>>({});
   const [dateId, setDateId] = useState(dates[0]?.id ?? "");
   const [devotees, setDevotees] = useState<Devotee[]>([{ name: "", gotra: "" }]);
-  const [whatsappSame, setWhatsappSame] = useState(true);
   const [whatsapp, setWhatsapp] = useState("");
   const [wantPrasad, setWantPrasad] = useState(true);
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -101,9 +105,13 @@ export function Checkout({ booking, lang }: { booking: Booking; lang: string }) 
   useEffect(() => {
     if (!me) return;
     setDevotees((list) => (list[0]?.name ? list : [{ name: me.name ?? "", gotra: me.gotra ?? "" }, ...list.slice(1)]));
+    // WhatsApp number: the account's, else the one used last time, else the default address's.
+    const local = (n: string | null | undefined) => (n ?? "").replace(/^\+91/, "").replace(/\D/g, "").slice(-10);
+    setWhatsapp((w) => w || local(me.phone) || local(localStorage.getItem(WHATSAPP_KEY)));
     loadAddresses()
       .then((list) => {
         setAddresses(list);
+        setWhatsapp((w) => w || local((list.find((a) => a.isDefault) ?? list[0])?.phone));
         setAddressId((id) => id || (list.find((a) => a.isDefault) ?? list[0])?.id || "");
       })
       .catch(() => {});
@@ -122,7 +130,7 @@ export function Checkout({ booking, lang }: { booking: Booking; lang: string }) 
     });
   }, [isPuja, options]);
 
-  const notes = !whatsappSame && /^[6-9]\d{9}$/.test(whatsapp) ? `WhatsApp: +91${whatsapp}` : undefined;
+  const contactPhone = /^[6-9]\d{9}$/.test(whatsapp) ? `+91${whatsapp}` : undefined;
   const cart = useMemo(() => {
     const people = named.map((d) => ({ name: d.name, ...(d.gotra ? { gotra: d.gotra } : {}) }));
     const items = isPuja
@@ -146,10 +154,10 @@ export function Checkout({ booking, lang }: { booking: Booking; lang: string }) 
       items,
       ...(coupon ? { couponCode: coupon } : {}),
       ...(needsAddress && addressId ? { addressId } : {}),
-      ...(notes ? { notes } : {}),
+      ...(contactPhone ? { contactPhone } : {}),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPuja, pkg, dateId, JSON.stringify(named), JSON.stringify(chosen.map((c) => [c.option.id, c.quantity])), JSON.stringify(addOnQty), prasadOffered, wantPrasad, coupon, needsAddress, addressId, notes]);
+  }, [isPuja, pkg, dateId, JSON.stringify(named), JSON.stringify(chosen.map((c) => [c.option.id, c.quantity])), JSON.stringify(addOnQty), prasadOffered, wantPrasad, coupon, needsAddress, addressId, contactPhone]);
 
   // The price from the server once logged in.
   useEffect(() => {
@@ -184,7 +192,7 @@ export function Checkout({ booking, lang }: { booking: Booking; lang: string }) 
     if (isPuja && !dateId) return t.chooseDate;
     if (!isPuja && chosen.length === 0) return t.chooseOfferings;
     if (isPuja && named.length === 0) return `${t.devoteeName} (${t.devotee} 1)`;
-    if (!whatsappSame && !/^[6-9]\d{9}$/.test(whatsapp)) return `${t.whatsappNumber}: 10 digits`;
+    if (!contactPhone) return `${t.whatsappNumber}: 10 digits`;
     if (needsAddress && !addressId) return t.prasadAddress;
     return null;
   }
@@ -199,6 +207,7 @@ export function Checkout({ booking, lang }: { booking: Booking; lang: string }) 
     const problem = checkDetails();
     if (problem) return setError(problem);
     if (!me || !cart) return;
+    localStorage.setItem(WHATSAPP_KEY, whatsapp);
     setBusy(true);
     setError(null);
     setStage("payment");
@@ -224,7 +233,7 @@ export function Checkout({ booking, lang }: { booking: Booking; lang: string }) 
             currency: payment.currency,
             name: "Divy Darshan",
             description: booking.title,
-            prefill: { contact: me.phone, name: me.name ?? undefined },
+            prefill: { contact: contactPhone, email: me.email ?? undefined, name: me.name ?? undefined },
             theme: { color: "#e0552b" },
             handler: (r: RazorpayResult) => verify(order.id, r).then(resolve, reject),
             modal: { ondismiss: () => reject(new Error(t.paymentCancelled)) },
@@ -264,28 +273,23 @@ export function Checkout({ booking, lang }: { booking: Booking; lang: string }) 
 
   const frame = (children: React.ReactNode, cta = false) => (
     <div className={cta ? "dd-has-cta" : undefined}>
-      <header className="dd-flowtop">
-        <div className="dd-flowtop-in">
-          <a className="dd-logo" href={sitePath("/", lang)} aria-label="Divy Darshan">
-            <img src="/assets/brand/divy-darshan-logo.webp" alt="Divy Darshan" />
-          </a>
-          {!booking.closed && (
-            <ol className="dd-steps" aria-label="Steps">
-              {stepNames.map((s, i) => (
-                <li
-                  key={s.key}
-                  className={"dd-step" + (i < currentIndex ? " done" : i === currentIndex ? " on" : "")}
-                  aria-current={i === currentIndex ? "step" : undefined}
-                >
-                  <span className="dot">{i < currentIndex ? "✓" : i + 1}</span>
-                  <span className="label">{s.label}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-          <span className="spacer" />
+      <SiteHeader lang={lang} />
+      {!booking.closed && (
+        <div className="dd-flowsteps">
+          <ol className="dd-steps" aria-label="Steps">
+            {stepNames.map((s, i) => (
+              <li
+                key={s.key}
+                className={"dd-step" + (i < currentIndex ? " done" : i === currentIndex ? " on" : "")}
+                aria-current={i === currentIndex ? "step" : undefined}
+              >
+                <span className="dot">{i < currentIndex ? "✓" : i + 1}</span>
+                <span className="label">{s.label}</span>
+              </li>
+            ))}
+          </ol>
         </div>
-      </header>
+      )}
       <main className="dd-main">{children}</main>
     </div>
   );
@@ -570,32 +574,22 @@ export function Checkout({ booking, lang }: { booking: Booking; lang: string }) 
         <section className="dd-section">
           <h2 className="dd-title">{t.whatsappTitle}</h2>
           <div className="dd-card">
-            <span className="dd-muted">
-              <b style={{ color: "var(--ink)" }}>{me!.phone.replace(/^\+91/, "+91 ")}</b> {t.whatsappQ}
-            </span>
-            <div className="dd-yesno">
-              <button type="button" className={whatsappSame ? "on" : ""} onClick={() => setWhatsappSame(true)}>
-                {t.yes}
-              </button>
-              <button type="button" className={!whatsappSame ? "on" : ""} onClick={() => setWhatsappSame(false)}>
-                {t.no}
-              </button>
+            <div className="dd-phone">
+              <b>+91</b>
+              <input
+                className="dd-input"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                maxLength={10}
+                placeholder={t.phonePlaceholder}
+                value={whatsapp}
+                onChange={(e) => setWhatsapp(e.target.value.replace(/\D/g, ""))}
+                aria-label={t.whatsappNumber}
+              />
             </div>
-            {!whatsappSame && (
-              <label className="dd-field" style={{ marginTop: 12 }}>
-                <span>{t.whatsappNumber}</span>
-                <div className="dd-phone">
-                  <b>+91</b>
-                  <input
-                    className="dd-input"
-                    inputMode="numeric"
-                    maxLength={10}
-                    value={whatsapp}
-                    onChange={(e) => setWhatsapp(e.target.value.replace(/\D/g, ""))}
-                  />
-                </div>
-              </label>
-            )}
+            <p className="dd-muted" style={{ margin: "8px 0 0" }}>
+              {t.whatsappNote}
+            </p>
           </div>
         </section>
 
@@ -681,7 +675,7 @@ export function Checkout({ booking, lang }: { booking: Booking; lang: string }) 
                   {adding || addresses.length === 0 ? (
                     <AddressForm
                       lang={lang}
-                      defaults={{ name: me!.name, phone: me!.phone }}
+                      defaults={{ name: me!.name, phone: me!.phone ?? contactPhone ?? null }}
                       onSaved={(a) => {
                         setAddresses([...addresses, a]);
                         setAddressId(a.id);
@@ -829,7 +823,7 @@ function AddOnRow({ item, t, count, onCount }: { item: BookingAddOn; t: Text; co
 }
 
 function LoginStep({ lang, t, onDone }: { lang: string; t: Text; onDone: (me: Me) => void }) {
-  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
@@ -858,7 +852,9 @@ function LoginStep({ lang, t, onDone }: { lang: string; t: Text; onDone: (me: Me
 
   const send = () =>
     run(async () => {
-      const res = await api<{ devCode?: string }>("auth/otp/send", { body: { phone } });
+      const res = await api<{ devCode?: string }>("auth/otp/send", {
+        body: { email: email.trim(), lang, next: location.pathname + location.search },
+      });
       setDevCode(res.devCode ?? null);
       setCode("");
       setSent(true);
@@ -867,14 +863,13 @@ function LoginStep({ lang, t, onDone }: { lang: string; t: Text; onDone: (me: Me
 
   const verify = () =>
     run(async () => {
-      let { user } = await api<{ user: Me }>("auth/otp/verify", { body: { phone, code, name: name.trim() } });
-      if (!user.name) user = (await api<{ user: Me }>("me", { method: "PATCH", body: { name: name.trim() } })).user;
+      const { user } = await api<{ user: Me }>("auth/otp/verify", { body: { email: email.trim(), code, name: name.trim() } });
       await syncHeaderUser(user);
       window.dispatchEvent(new Event("dd-login"));
       onDone(user);
     });
 
-  const ready = sent ? code.length === 6 : phone.length === 10 && name.trim().length > 0;
+  const ready = sent ? code.length === 6 : EMAIL.test(email.trim()) && name.trim().length > 0;
 
   return (
     <form
@@ -887,19 +882,17 @@ function LoginStep({ lang, t, onDone }: { lang: string; t: Text; onDone: (me: Me
       <div className="dd-card dd-stack">
         {!sent ? (
           <>
-            <div className="dd-phone">
-              <b>+91</b>
-              <input
-                className="dd-input"
-                inputMode="numeric"
-                autoComplete="tel-national"
-                maxLength={10}
-                placeholder={t.phonePlaceholder}
-                value={phone}
-                onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-                aria-label={t.phone}
-              />
-            </div>
+            <input
+              className="dd-input"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              maxLength={254}
+              placeholder={t.emailPlaceholder}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              aria-label={t.email}
+            />
             <input
               className="dd-input"
               autoComplete="name"
@@ -916,10 +909,12 @@ function LoginStep({ lang, t, onDone }: { lang: string; t: Text; onDone: (me: Me
         ) : (
           <>
             <p className="dd-muted" style={{ margin: 0 }}>
-              {t.codeSentTo} +91 {phone} ·{" "}
+              {t.codeSentTo} <b>{email.trim()}</b> ·{" "}
               <button type="button" className="dd-linkbtn" onClick={() => setSent(false)}>
                 {t.change}
               </button>
+              <br />
+              {t.checkSpam}
             </p>
             {devCode && (
               <p className="dd-note" style={{ margin: 0 }}>
@@ -930,9 +925,8 @@ function LoginStep({ lang, t, onDone }: { lang: string; t: Text; onDone: (me: Me
               className="dd-input dd-otp"
               inputMode="numeric"
               autoComplete="one-time-code"
-              maxLength={6}
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
               aria-label={t.code}
               autoFocus
             />
